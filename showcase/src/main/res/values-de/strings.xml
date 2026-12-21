@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_messages">Chats</string>
+    <string name="messages_title">Nachrichten</string>
+    <string name="tab_reading">Lesen</string>
+    <string name="tab_calendar">Kalender</string>
+    <string name="tab_menu">Menü</string>
+
+    <string name="section_controls">Auswahl</string>
+    <string name="section_buttons">Knöpfe</string>
+    <string name="section_input">Eingabe</string>
+    <string name="section_dialogs">Dialoge</string>
+    <string name="section_empty">Leere Liste</string>
+    <string name="section_type">Schrift</string>
+    <string name="section_glyphs">Symbole</string>
+    <string name="section_settings">Einstellungen</string>
+
+    <string name="cancel">Abbrechen</string>
+    <string name="close">Schließen</string>
+    <string name="delete">Löschen</string>
+    <string name="delete_title">Unterhaltungen löschen?</string>
+    <string name="select">Auswählen</string>
+    <string name="new_message">Neue Nachricht</string>
+    <string name="demo_only">Nur zur Vorführung.</string>
+    <string name="opened">Geöffnet: %1$s</string>
+    <string name="restore">Beispiele laden</string>
+    <string name="empty_title">Keine Nachrichten</string>
+    <string name="empty_text">Hier erscheinen deine Unterhaltungen.</string>
+    <string name="undo">Rückgängig</string>
+    <string name="undone">Rückgängig gemacht.</string>
+    <string name="done">Gespeichert.</string>
+    <plurals name="selected">
+        <item quantity="one">%d ausgewählt</item>
+        <item quantity="other">%d ausgewählt</item>
+    </plurals>
+    <plurals name="delete_text">
+        <item quantity="one">Eine Unterhaltung wird gelöscht.</item>
+        <item quantity="other">%d Unterhaltungen werden gelöscht.</item>
+    </plurals>
+    <plurals name="deleted">
+        <item quantity="one">Unterhaltung gelöscht</item>
+        <item quantity="other">%d Unterhaltungen gelöscht</item>
+    </plurals>
+
+    <string name="chapter_of">Kapitel %1$d von %2$d</string>
+    <string name="chapter_short">K%1$d</string>
+    <string name="chapter_previous">Vorheriges Kapitel</string>
+    <string name="chapter_next">Nächstes Kapitel</string>
+    <string name="link_tapped">Link:</string>
+    <string name="chapter1_title">E-Papier</string>
+    <string name="chapter1_text">Ein E-Ink-Bildschirm leuchtet nicht. Er besteht aus winzigen [Mikrokapseln], in denen schwarze und weiße Farbteilchen schwimmen. Ein elektrisches Feld zieht die einen nach oben und die anderen nach unten, und das Bild bleibt stehen, bis es neu geschrieben wird. Ein stehendes Bild braucht deshalb keinen Strom, und der Text lässt sich auch in der Sonne gut lesen.\n\n# Warum Blättern besser ist\n\nJede Bildschirmaktualisierung kostet Zeit und hinterlässt leichte [Geisterbilder]. Wer auf einem solchen Bildschirm scrollt, sieht ein Flimmern, das ermüdet. Seitenweises Blättern schreibt das Bild dagegen nur einmal pro Seite neu. Die Bibliothek bricht Seiten deshalb immer zwischen zwei Zeilen um, und eine Überschrift bleibt nie allein am Seitenende stehen.\n\nUmgeblättert wird mit einem Wisch nach links oder oben, mit den Pfeilen der Seitenleiste oder mit den [Lautstärketasten]. Welche Taste vorwärts blättert, lässt sich im Menü einstellen.</string>
+    <string name="chapter2_title">Blocksatz</string>
+    <string name="chapter2_text">Blocksatz lässt eine Seite ruhig wirken, weil beide Ränder gerade sind. Damit die Wortabstände dabei nicht zu groß werden, trennt die Bibliothek lange Wörter nach den Regeln der jeweiligen Sprache. Gerade im Deutschen mit Zusammensetzungen wie Donaudampfschifffahrtsgesellschaft oder Rechtschreibreformkommission macht das einen großen Unterschied.\n\nLinks im Text sind gestrichelt unterstrichen, so wie im [Kompendium]. Ein Tippen auf einen Link meldet hier nur, welcher es war.\n\n# Eine Seite, ein Gedanke\n\nAuf einem kleinen Bildschirm hilft es, wenn jede Seite für sich steht. Die Seitenleiste rechts zeigt, wie weit man ist, und verschwindet, wenn alles auf eine Seite passt.</string>
+    <string name="chapter3_title">Schwarz auf Weiß</string>
+    <string name="chapter3_text">Mudita Mindful Design setzt auf wenige, klare Formen: schwarze Linien auf weißem Grund, gestrichelte Trennlinien zwischen den Einträgen einer Liste und eine kräftige Linie unter der Kopfzeile. Farben gibt es nicht, Grau nur für Hinweise.\n\nKnöpfe sind entweder schwarz gefüllt, für die wichtigste Handlung, oder schwarz umrandet. Die Schrift ist Lato, normal für Fließtext und sehr fett für Titel und Beschriftungen.\n\nDiese App zeigt alle Bausteine der Bibliothek. Sie sind für das [Mudita Kompakt] gedacht, aber nicht von Mudita.</string>
+
+    <string name="month_previous">Vorheriger Monat</string>
+    <string name="month_next">Nächster Monat</string>
+    <string name="day_previous">Vorheriger Tag</string>
+    <string name="day_next">Nächster Tag</string>
+    <string name="new_event">Neuer Termin</string>
+    <string name="tab_month">Monat</string>
+    <string name="tab_day">Tag</string>
+    <string name="tab_agenda">Liste</string>
+    <string name="no_events">An diesem Tag ist nichts geplant.</string>
+
+    <string name="sync">Synchronisieren</string>
+    <string name="sync_detail">Jede Stunde</string>
+    <string name="wifi_only">Nur im WLAN</string>
+    <string name="sounds">Töne</string>
+    <string name="reminder">Erinnerung</string>
+    <string name="view">Sortierung</string>
+    <string name="notify">Benachrichtigen bei</string>
+
+    <string name="pressed">Gedrückt:</string>
+    <string name="save">Speichern</string>
+    <string name="send">Senden</string>
+    <string name="later">Später</string>
+    <string name="size_large">Groß, 56 dp</string>
+    <string name="size_medium">Mittel, 48 dp</string>
+    <string name="size_small">Klein, 36 dp</string>
+    <string name="glyph_buttons">Symbolknöpfe</string>
+    <string name="wide_button">Breiter Knopf</string>
+    <string name="downloads">Downloads</string>
+    <string name="downloads_detail">3 Artikel gespeichert</string>
+    <string name="disabled">Ausgeschaltet</string>
+
+    <string name="search_hint">Suchen</string>
+    <string name="name">Name</string>
+    <string name="name_hint">Vor- und Nachname</string>
+    <string name="phone">Telefon</string>
+    <string name="phone_hint">+49 …</string>
+    <string name="note">Notiz</string>
+    <string name="note_hint">Was sonst noch wichtig ist</string>
+
+    <string name="show_confirm">Rückfrage</string>
+    <string name="show_confirm_detail">Zwei Antworten, die wichtigste gefüllt</string>
+    <string name="show_info">Hinweis</string>
+    <string name="show_info_detail">Symbol, Titel und Text, mittig</string>
+    <string name="show_message">Kurze Meldung</string>
+    <string name="show_message_detail">Über der Reiterleiste, mit Aktion</string>
+    <string name="discard_title">Entwurf verwerfen?</string>
+    <string name="discard_text">Der geschriebene Text geht verloren.</string>
+    <string name="discard">Verwerfen</string>
+    <string name="keep">Weiterschreiben</string>
+    <string name="info_title">Keine SIM-Karte</string>
+    <string name="info_text">Lege eine SIM-Karte ein, um Nachrichten zu senden.</string>
+
+    <string name="reading">Lesen</string>
+    <string name="justify">Blocksatz</string>
+    <string name="hyphenate">Silbentrennung</string>
+    <string name="language">Sprache</string>
+    <string name="language_system">Wie das Telefon</string>
+    <string name="volume_keys">Lautstärketasten</string>
+    <string name="volume_down_forward">Leiser blättert vor</string>
+    <string name="volume_up_forward">Lauter blättert vor</string>
+    <string name="volume_off">Lautstärke ändern</string>
+
+    <string-array name="reminders">
+        <item>Keine</item>
+        <item>Zum Beginn</item>
+        <item>5 Min. vorher</item>
+        <item>10 Min. vorher</item>
+        <item>30 Min. vorher</item>
+        <item>1 Std. vorher</item>
+        <item>1 Tag vorher</item>
+    </string-array>
+    <string-array name="views">
+        <item>Neueste zuerst</item>
+        <item>Nach Name</item>
+        <item>Ungelesene zuerst</item>
+    </string-array>
+    <string-array name="notify">
+        <item>Neuen Nachrichten</item>
+        <item>Terminen</item>
+        <item>Geburtstagen</item>
+    </string-array>
+    <!-- name|text|time|unread -->
+    <string-array name="demo_conversations">
+        <item>Anna Berger|Bis morgen beim Bäcker!|09:41|1</item>
+        <item>Ben|Kannst du mir das Rezept schicken?|08:15|1</item>
+        <item>Familie|Mama: Wer bringt den Kuchen mit?|Gestern</item>
+        <item>Clara Weiß|Danke für den schönen Abend.|Gestern</item>
+        <item>Praxis Dr. Lang|Ihr Termin am Montag um 10:30 ist bestätigt.|Sa</item>
+        <item>David|Ich stehe vor der Tür.|Fr</item>
+        <item>Emma|Hast du das Buch schon gelesen?|Do</item>
+        <item>Fahrradwerkstatt|Ihr Rad ist fertig und kann abgeholt werden.|Mi</item>
+        <item>Greta Sommer|Liebe Grüße aus dem Urlaub!|12.12.</item>
+        <item>Hannes|Spielen wir am Sonntag Schach?|10.12.</item>
+        <item>Ida|Ok, passt.|05.12.</item>
+        <item>Jonas Feld|Die Unterlagen liegen im Briefkasten.|01.12.</item>
+    </string-array>
+    <!-- day|time|title|place -->
+    <string-array name="demo_events">
+        <item>3|09:00|Zahnarzt|Praxis Dr. Lang</item>
+        <item>8|12:30|Mittagessen mit Anna|Café am Markt</item>
+        <item>8|18:00|Chorprobe|Gemeindehaus</item>
+        <item>12|10:00|Wochenmarkt|</item>
+        <item>17|19:30|Lesung|Stadtbibliothek</item>
+        <item>21|08:00|Fahrrad abholen|Fahrradwerkstatt</item>
+        <item>21|15:00|Kaffee bei Oma|</item>
+        <item>21|20:00|Schachabend|bei Hannes</item>
+        <item>24|16:00|Bescherung|Zu Hause</item>
+        <item>28|11:00|Wanderung|Treffpunkt Bahnhof</item>
+    </string-array>
+</resources>

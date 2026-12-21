@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kit_page_previous">Vorherige Seite</string>
+    <string name="kit_page_next">Nächste Seite</string>
+    <string name="kit_back">Zurück</string>
+    <string name="kit_close">Schließen</string>
+</resources>

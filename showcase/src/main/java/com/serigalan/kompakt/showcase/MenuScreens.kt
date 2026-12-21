@@ -1,0 +1,292 @@
+package com.serigalan.kompakt.showcase
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.mudita.mmd.components.text.TextMMD
+import com.serigalan.kompakt.kit.ButtonSize
+import com.serigalan.kompakt.kit.CheckRow
+import com.serigalan.kompakt.kit.ConfirmSheet
+import com.serigalan.kompakt.kit.EmptyState
+import com.serigalan.kompakt.kit.Faint
+import com.serigalan.kompakt.kit.GlyphButton
+import com.serigalan.kompakt.kit.Glyphs
+import com.serigalan.kompakt.kit.Header
+import com.serigalan.kompakt.kit.InfoSheet
+import com.serigalan.kompakt.kit.InputField
+import com.serigalan.kompakt.kit.Ink
+import com.serigalan.kompakt.kit.KitType
+import com.serigalan.kompakt.kit.LocalOverlays
+import com.serigalan.kompakt.kit.MenuRow
+import com.serigalan.kompakt.kit.NavStack
+import com.serigalan.kompakt.kit.PageText
+import com.serigalan.kompakt.kit.PagedList
+import com.serigalan.kompakt.kit.rememberPagedState
+import com.serigalan.kompakt.kit.PrimaryButton
+import com.serigalan.kompakt.kit.RadioRow
+import com.serigalan.kompakt.kit.SearchPill
+import com.serigalan.kompakt.kit.SecondaryButton
+import com.serigalan.kompakt.kit.SectionHeading
+import com.serigalan.kompakt.kit.SwitchRow
+import com.serigalan.kompakt.kit.VolumeKeys
+import com.serigalan.kompakt.kit.WideButton
+import com.serigalan.kompakt.kit.backAction
+import com.serigalan.kompakt.kit.pagedItem
+
+@Composable
+fun MenuScreen(nav: NavStack<Screen>) {
+    Column(Modifier.fillMaxSize()) {
+        Header(title = stringResource(R.string.tab_menu))
+        val state = rememberPagedState()
+        PagedList(state, inset = false) {
+            Section.entries.forEach { section ->
+                MenuRow(stringResource(section.title), onClick = { nav.open(Screen.Page(section)) })
+            }
+        }
+    }
+}
+
+@Composable
+fun SectionScreen(nav: NavStack<Screen>, settings: Settings, demo: Demo, section: Section) {
+    Column(Modifier.fillMaxSize()) {
+        Header(title = stringResource(section.title), left = backAction { nav.back() })
+        val state = rememberPagedState(section)
+        when (section) {
+            Section.CONTROLS -> PagedList(state, inset = false) { Controls(nav, demo) }
+            Section.BUTTONS -> PagedList(state) { Buttons() }
+            Section.INPUT -> PagedList(state, inset = false) { Inputs(demo) }
+            Section.DIALOGS -> PagedList(state) { Dialogs() }
+            Section.EMPTY -> EmptyState(
+                title = stringResource(R.string.empty_title),
+                icon = Glyphs.Message,
+                text = stringResource(R.string.empty_text),
+                action = stringResource(R.string.new_message),
+                onAction = { nav.back() },
+            )
+            Section.TYPE -> PagedList(state) { TypeScale() }
+            Section.GLYPHS -> PagedList(state) { GlyphTable() }
+            Section.SETTINGS -> PagedList(state, inset = false) { SettingsRows(settings) }
+        }
+    }
+}
+
+@Composable
+private fun Controls(nav: NavStack<Screen>, demo: Demo) {
+    SwitchRow(stringResource(R.string.sync), demo.sync, onChange = { demo.sync = it }, detail = stringResource(R.string.sync_detail))
+    SwitchRow(stringResource(R.string.wifi_only), demo.wifiOnly, onChange = { demo.wifiOnly = it }, enabled = demo.sync)
+    SwitchRow(stringResource(R.string.sounds), demo.sounds, onChange = { demo.sounds = it })
+    val reminders = stringArrayResource(R.array.reminders)
+    MenuRow(stringResource(R.string.reminder), onClick = { nav.open(Screen.Reminder) }, value = reminders[demo.reminder])
+    SectionHeading(stringResource(R.string.view))
+    stringArrayResource(R.array.views).forEachIndexed { i, label ->
+        RadioRow(label, demo.view == i, onSelect = { demo.view = i })
+    }
+    SectionHeading(stringResource(R.string.notify))
+    stringArrayResource(R.array.notify).forEachIndexed { i, label ->
+        CheckRow(label, demo.notify[i], onChange = { demo.notify[i] = it })
+    }
+}
+
+@Composable
+fun ReminderScreen(nav: NavStack<Screen>, demo: Demo) {
+    Column(Modifier.fillMaxSize()) {
+        Header(title = stringResource(R.string.reminder), left = backAction { nav.back() })
+        val state = rememberPagedState()
+        PagedList(state, inset = false) {
+            stringArrayResource(R.array.reminders).forEachIndexed { i, label ->
+                RadioRow(label, demo.reminder == i, onSelect = {
+                    demo.reminder = i
+                    nav.back()
+                })
+            }
+        }
+    }
+}
+
+/** One paged block of a showcase page, with a grey caption above. */
+@Composable
+private fun Item(caption: String?, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.pagedItem().fillMaxWidth()) {
+        if (caption != null) {
+            TextMMD(text = caption, modifier = Modifier.padding(bottom = 8.dp), style = KitType.LabelSmall.copy(color = Faint))
+        }
+        content()
+    }
+}
+
+@Composable
+private fun Buttons() {
+    val overlays = LocalOverlays.current
+    val pressed = stringResource(R.string.pressed)
+    val tell = { label: String -> overlays.tell("$pressed $label") }
+    val save = stringResource(R.string.save)
+    val cancel = stringResource(R.string.cancel)
+    Item(stringResource(R.string.size_large)) {
+        PrimaryButton(save, { tell(save) }, Modifier.fillMaxWidth())
+        SecondaryButton(cancel, { tell(cancel) }, Modifier.fillMaxWidth().padding(top = 12.dp))
+    }
+    val send = stringResource(R.string.send)
+    val later = stringResource(R.string.later)
+    Item(stringResource(R.string.size_medium)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            PrimaryButton(send, { tell(send) }, size = ButtonSize.MEDIUM)
+            SecondaryButton(later, { tell(later) }, size = ButtonSize.MEDIUM)
+        }
+    }
+    Item(stringResource(R.string.size_small)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            PrimaryButton(send, { tell(send) }, size = ButtonSize.SMALL)
+            SecondaryButton(later, { tell(later) }, size = ButtonSize.SMALL)
+            val add = stringResource(R.string.new_message)
+            PrimaryButton(null, { tell(add) }, Modifier.size(width = 42.dp, height = 36.dp), size = ButtonSize.SMALL, icon = Glyphs.Add, description = add)
+        }
+    }
+    Item(stringResource(R.string.glyph_buttons)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            val close = stringResource(R.string.close)
+            val delete = stringResource(R.string.delete)
+            val edit = stringResource(R.string.select)
+            GlyphButton(Glyphs.Close, close, { tell(close) })
+            GlyphButton(Glyphs.Delete, delete, { tell(delete) })
+            GlyphButton(Glyphs.Edit, edit, { tell(edit) }, filled = true)
+            GlyphButton(Glyphs.Settings, edit, { tell(edit) }, outlined = false, size = 48.dp)
+        }
+    }
+    Item(stringResource(R.string.wide_button)) {
+        val label = stringResource(R.string.downloads)
+        WideButton(label, { tell(label) }, detail = stringResource(R.string.downloads_detail), leading = Glyphs.Download)
+    }
+    Item(stringResource(R.string.disabled)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            PrimaryButton(send, {}, size = ButtonSize.MEDIUM, enabled = false)
+            SecondaryButton(later, {}, size = ButtonSize.MEDIUM, enabled = false)
+        }
+    }
+}
+
+@Composable
+private fun Inputs(demo: Demo) {
+    Column(Modifier.pagedItem().fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)) {
+        SearchPill(demo.query, { demo.query = it }, hint = stringResource(R.string.search_hint))
+    }
+    InputField(stringResource(R.string.name), demo.name, { demo.name = it }, hint = stringResource(R.string.name_hint))
+    InputField(
+        stringResource(R.string.phone),
+        demo.phone,
+        { demo.phone = it },
+        hint = stringResource(R.string.phone_hint),
+        keyboardType = KeyboardType.Phone,
+    )
+    InputField(
+        stringResource(R.string.note),
+        demo.note,
+        { demo.note = it },
+        hint = stringResource(R.string.note_hint),
+        singleLine = false,
+        imeAction = ImeAction.Default,
+    )
+}
+
+@Composable
+private fun Dialogs() {
+    val overlays = LocalOverlays.current
+    val done = stringResource(R.string.done)
+    val undo = stringResource(R.string.undo)
+    val undone = stringResource(R.string.undone)
+    val title = stringResource(R.string.discard_title)
+    val text = stringResource(R.string.discard_text)
+    val discard = stringResource(R.string.discard)
+    val keep = stringResource(R.string.keep)
+    val infoTitle = stringResource(R.string.info_title)
+    val infoText = stringResource(R.string.info_text)
+    Item(null) {
+        WideButton(stringResource(R.string.show_confirm), {
+            overlays.show {
+                ConfirmSheet(title, text, discard, { overlays.dismiss() }, keep, { overlays.dismiss() })
+            }
+        }, detail = stringResource(R.string.show_confirm_detail))
+    }
+    Item(null) {
+        WideButton(stringResource(R.string.show_info), {
+            overlays.show { InfoSheet(infoTitle, infoText, onClose = { overlays.dismiss() }) }
+        }, detail = stringResource(R.string.show_info_detail))
+    }
+    Item(null) {
+        WideButton(stringResource(R.string.show_message), {
+            overlays.tell(done, undo) { overlays.tell(undone) }
+        }, detail = stringResource(R.string.show_message_detail))
+    }
+}
+
+@Composable
+private fun TypeScale() {
+    val styles: List<Pair<String, TextStyle>> = listOf(
+        "Headline 36" to KitType.Headline,
+        "TitleLarge 31" to KitType.TitleLarge,
+        "Title 25" to KitType.Title,
+        "TitleSmall 23" to KitType.TitleSmall,
+        "BodyLarge 23" to KitType.BodyLarge,
+        "Body 21" to KitType.Body,
+        "BodySmall 18" to KitType.BodySmall,
+        "LabelLarge 23" to KitType.LabelLarge,
+        "Label 21" to KitType.Label,
+        "LabelPlain 21" to KitType.LabelPlain,
+        "LabelSmall 18" to KitType.LabelSmall,
+        "Caption 15" to KitType.Caption,
+    )
+    styles.forEach { (name, style) -> PageText(AnnotatedString(name), style) }
+}
+
+@Composable
+private fun GlyphTable() {
+    Glyphs.all.chunked(4).forEach { row ->
+        Row(Modifier.pagedItem().fillMaxWidth()) {
+            row.forEach { (name, icon) ->
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(icon, contentDescription = name, tint = Ink, modifier = Modifier.size(28.dp))
+                    TextMMD(text = name, modifier = Modifier.padding(top = 4.dp), style = KitType.Caption, textAlign = TextAlign.Center, maxLines = 1)
+                }
+            }
+            repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+        }
+    }
+}
+
+@Composable
+private fun SettingsRows(settings: Settings) {
+    SectionHeading(stringResource(R.string.reading))
+    SwitchRow(stringResource(R.string.justify), settings.justify, onChange = { settings.justify = it })
+    SwitchRow(stringResource(R.string.hyphenate), settings.hyphenate, onChange = { settings.hyphenate = it })
+    SectionHeading(stringResource(R.string.language))
+    RadioRow(stringResource(R.string.language_system), settings.lang == null, onSelect = { settings.lang = null })
+    RadioRow("English", settings.lang == "en", onSelect = { settings.lang = "en" })
+    RadioRow("Deutsch", settings.lang == "de", onSelect = { settings.lang = "de" })
+    SectionHeading(stringResource(R.string.volume_keys))
+    val modes = listOf(
+        VolumeKeys.DOWN_FORWARD to R.string.volume_down_forward,
+        VolumeKeys.UP_FORWARD to R.string.volume_up_forward,
+        VolumeKeys.OFF to R.string.volume_off,
+    )
+    modes.forEach { (mode, label) ->
+        RadioRow(stringResource(label), settings.volume == mode, onSelect = { settings.volume = mode })
+    }
+}
