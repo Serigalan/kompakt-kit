@@ -17,9 +17,11 @@ import com.serigalan.kompakt.kit.Header
 import com.serigalan.kompakt.kit.HeaderAction
 import com.serigalan.kompakt.kit.KitType
 import com.serigalan.kompakt.kit.LocalOverlays
+import com.serigalan.kompakt.kit.NavStack
 import com.serigalan.kompakt.kit.PageText
 import com.serigalan.kompakt.kit.PagedList
 import com.serigalan.kompakt.kit.appendLink
+import com.serigalan.kompakt.kit.backAction
 import com.serigalan.kompakt.kit.currentLocale
 import com.serigalan.kompakt.kit.rememberPagedState
 import com.serigalan.kompakt.kit.typeset
@@ -49,7 +51,7 @@ fun linked(text: String): AnnotatedString = buildAnnotatedString {
 
 /** Paged reading text with chapter buttons, justified and hyphenated as the settings say. */
 @Composable
-fun ReadingScreen(settings: Settings) {
+fun ReadingScreen(nav: NavStack<Screen>, settings: Settings) {
     val overlays = LocalOverlays.current
     var chapter by rememberSaveable { mutableIntStateOf(0) }
     val (titleId, textId) = CHAPTERS[chapter]
@@ -60,16 +62,15 @@ fun ReadingScreen(settings: Settings) {
 
     Column(Modifier.fillMaxSize()) {
         Header(
-            title = stringResource(titleId),
-            subtitle = stringResource(R.string.chapter_of, chapter + 1, CHAPTERS.size),
-            left = if (chapter > 0) {
-                HeaderAction(Glyphs.Back, stringResource(R.string.chapter_previous), label = stringResource(R.string.chapter_short, chapter)) { chapter-- }
-            } else null,
-            actions = if (chapter < CHAPTERS.lastIndex) {
-                listOf(
-                    HeaderAction(Glyphs.Forward, stringResource(R.string.chapter_next), label = stringResource(R.string.chapter_short, chapter + 2), labelFirst = true) { chapter++ },
-                )
-            } else emptyList(),
+            title = stringResource(R.string.chapter, chapter + 1),
+            subtitle = stringResource(titleId),
+            left = backAction { nav.back() },
+            actions = buildList {
+                if (chapter > 0) add(HeaderAction(Glyphs.Previous, stringResource(R.string.chapter_previous), label = "$chapter") { chapter-- })
+                if (chapter < CHAPTERS.lastIndex) {
+                    add(HeaderAction(Glyphs.Next, stringResource(R.string.chapter_next), label = "${chapter + 2}", labelFirst = true) { chapter++ })
+                }
+            },
         )
         val state = rememberPagedState(chapter)
         val text = stringResource(textId)

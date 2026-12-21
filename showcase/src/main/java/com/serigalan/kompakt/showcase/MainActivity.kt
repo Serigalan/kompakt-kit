@@ -14,7 +14,7 @@ import com.serigalan.kompakt.kit.PageKeys
 
 class MainActivity : ComponentActivity() {
 
-    internal val nav = NavStack<Screen>(Place.MESSAGES.root)
+    internal val nav = NavStack<Screen>(Screen.Messages)
     internal lateinit var settings: Settings
     private val keys = PageKeys(this) { settings.volume }
 

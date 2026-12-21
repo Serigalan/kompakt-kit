@@ -21,11 +21,13 @@ import com.serigalan.kompakt.kit.HeaderAction
 import com.serigalan.kompakt.kit.LocalOverlays
 import com.serigalan.kompakt.kit.MonthGrid
 import com.serigalan.kompakt.kit.MonthSteppers
+import com.serigalan.kompakt.kit.NavStack
 import com.serigalan.kompakt.kit.PagedList
 import com.serigalan.kompakt.kit.SectionHeading
 import com.serigalan.kompakt.kit.StepBar
 import com.serigalan.kompakt.kit.TimeRow
 import com.serigalan.kompakt.kit.TopTabs
+import com.serigalan.kompakt.kit.backAction
 import com.serigalan.kompakt.kit.dayTitle
 import com.serigalan.kompakt.kit.monthTitle
 import com.serigalan.kompakt.kit.rememberPagedState
@@ -42,7 +44,7 @@ fun events(lines: Array<String>): List<Event> = lines.map { line ->
 
 /** Month grid, the events of one day and a paged agenda, switched by tabs at the top. */
 @Composable
-fun CalendarScreen() {
+fun CalendarScreen(nav: NavStack<Screen>) {
     val overlays = LocalOverlays.current
     val context = LocalContext.current
     val today = remember { LocalDate.now() }
@@ -54,7 +56,8 @@ fun CalendarScreen() {
 
     Column(Modifier.fillMaxSize()) {
         Header(
-            title = stringResource(R.string.tab_calendar),
+            title = stringResource(R.string.page_calendar),
+            left = backAction { nav.back() },
             actions = listOf(
                 HeaderAction(Glyphs.Add, stringResource(R.string.new_event), style = HeaderAction.Style.FILLED) {
                     overlays.tell(context.getString(R.string.demo_only))

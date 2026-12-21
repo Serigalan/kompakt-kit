@@ -11,20 +11,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import com.serigalan.kompakt.kit.AppFrame
-import com.serigalan.kompakt.kit.Glyphs
 import com.serigalan.kompakt.kit.NavStack
 import com.serigalan.kompakt.kit.Overlays
-import com.serigalan.kompakt.kit.TabItem
 import java.time.LocalDate
 
 sealed interface Screen {
     data object Messages : Screen
     data object Reading : Screen
     data object Calendar : Screen
-    data object Menu : Screen
+    data object Settings : Screen
     data class Page(val section: Section) : Screen
     data object Reminder : Screen
     data object Search : Screen
@@ -32,16 +28,9 @@ sealed interface Screen {
     data class ChatActions(val id: Int) : Screen
 }
 
-/** The places of the bottom tab bar. */
-enum class Place(@StringRes val label: Int, val icon: ImageVector, val root: Screen) {
-    MESSAGES(R.string.tab_messages, Glyphs.Message, Screen.Messages),
-    READING(R.string.tab_reading, Glyphs.Overview, Screen.Reading),
-    CALENDAR(R.string.tab_calendar, Glyphs.Calendar, Screen.Calendar),
-    MENU(R.string.tab_menu, Glyphs.Menu, Screen.Menu),
-}
-
-/** The pages of the menu, each showing one group of building blocks. */
+/** The pages of the settings: the settings of this app, and one page for each group of building blocks. */
 enum class Section(@StringRes val title: Int) {
+    GENERAL(R.string.section_general),
     CONTROLS(R.string.section_controls),
     BUTTONS(R.string.section_buttons),
     INPUT(R.string.section_input),
@@ -51,7 +40,6 @@ enum class Section(@StringRes val title: Int) {
     EMPTY(R.string.section_empty),
     TYPE(R.string.section_type),
     GLYPHS(R.string.section_glyphs),
-    SETTINGS(R.string.section_settings),
 }
 
 /** Demo choices that only live while the app runs. */
@@ -81,16 +69,8 @@ fun ShowcaseApp(nav: NavStack<Screen>, settings: Settings, onScreen: (Screen) ->
     val screens = rememberSaveableStateHolder()
     val top = nav.top
     LaunchedEffect(top) { onScreen(top) }
-    BackHandler(enabled = nav.depth > 1 || top != Screen.Messages) {
-        if (!nav.back()) nav.reset(Screen.Messages)
-    }
-    val tabs = Place.entries.map { TabItem(stringResource(it.label), it.icon) }
-    AppFrame(
-        tabs = tabs,
-        selected = Place.entries.indexOfFirst { it.root == nav.root },
-        onSelect = { nav.reset(Place.entries[it].root) },
-        overlays = overlays,
-    ) {
+    BackHandler(enabled = nav.depth > 1) { nav.back() }
+    AppFrame(overlays = overlays) {
         // Every screen keeps its page and choices while another one is shown.
         screens.SaveableStateProvider(top.toString()) {
             when (top) {
@@ -98,9 +78,9 @@ fun ShowcaseApp(nav: NavStack<Screen>, settings: Settings, onScreen: (Screen) ->
                 Screen.Archive -> ChatsScreen(nav, demo, archive = true)
                 Screen.Search -> SearchScreen(nav, demo)
                 is Screen.ChatActions -> ChatActionsScreen(nav, demo, top.id)
-                Screen.Reading -> ReadingScreen(settings)
-                Screen.Calendar -> CalendarScreen()
-                Screen.Menu -> MenuScreen(nav)
+                Screen.Reading -> ReadingScreen(nav, settings)
+                Screen.Calendar -> CalendarScreen(nav)
+                Screen.Settings -> SettingsScreen(nav)
                 is Screen.Page -> SectionScreen(nav, settings, demo, top.section)
                 Screen.Reminder -> ReminderScreen(nav, demo)
             }

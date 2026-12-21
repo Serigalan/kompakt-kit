@@ -33,14 +33,14 @@ now, or that a field is still empty.
 | `PagedRows`, `RowPagerState` | A list of like rows a page at a time, stretched so that every page is exactly full |
 | `PagedList`, `Paged`, `PagedState`, `rememberPagedState` | Lays mixed content out on whole pages: no scrolling, no cut lines |
 | `PageBar`, `PageKeys`, `VolumeKeys` | The page bar (shown only when there is more than one page); volume keys and D-pad turn pages, music keeps its volume keys |
-| `AppFrame`, `MainTabs`, `NavStack` | Screen frame with the bottom tab bar, notices and sheets, and a back stack |
+| `AppFrame`, `NavStack` | Screen frame with the message bar and sheets, and a back stack |
 | `Header`, `HeaderAction`, `backAction`, `SearchHeader` | 67 dp header with a 3 dp rule: back, title with a small line below, icon, outlined and filled actions; or a search field in place of the title |
 | `ConversationRow`, `FolderRow`, `StatusLine` | The conversation list of Sotto: unread dot and bold line, a solid rule after pinned rows, the archive as last row, the connection state at the foot |
 | `ListRow`, `EntryRow`, `MenuRow`, `ActionRow`, `SwitchRow`, `ChoiceRow`, `CheckRow`, `TimeRow`, `RemovableRow`, `SectionHeading` | Rows with dotted dividers; choices have a circle or a box on the left and are bold when chosen |
 | `PrimaryButton`, `SecondaryButton`, `GlyphButton`, `WideButton`, `StepBar` | Buttons in three sizes (56, 48, 36 dp); grey when they cannot be used |
 | `TopTabs` | Tabs inside a screen, underlined |
 | `InputField`, `SearchPill` | Text fields with a label and an underline, and a round search field |
-| `LocalOverlays`, `ConfirmSheet`, `InfoSheet`, `BottomSheet` | Bottom sheets that ask or tell, and a black message bar above the tabs with an optional action such as Undo |
+| `LocalOverlays`, `ConfirmSheet`, `InfoSheet`, `BottomSheet` | Bottom sheets that ask or tell, and a black message bar at the foot with an optional action such as Undo |
 | `EmptyState` | One line that says why a list is empty and where to start |
 | `DatePicker`, `MonthSteppers`, `MonthGrid`, `TimePicker` | A month with today and the chosen day, optionally with event dots, month and year between arrows; a time set with arrows or typed in |
 | `monthTitle`, `dayTitle`, `firstDayOfWeek` | Dates in the language of the interface |
@@ -52,11 +52,12 @@ Texts of the kit are in English and German.
 
 ## Showcase
 
-The `showcase` app shows every part on four tabs: a conversation list with pinned rows, an
-archive, search, a page of actions on a long press, deleting with a question and undo; a
-reading page with chapters; a calendar with month, day and list; and a menu with all
-controls, buttons, fields, pickers, sheets, type and icons, plus settings for justification,
-language and the volume keys.
+The `showcase` app is laid out like Messages: it opens on the conversations, and the header
+leads to everything else, each on a page of its own with a way back. The conversations have
+pinned rows, an archive, search, a page of actions on a long press, and deleting with a question
+and undo. The settings icon leads to the settings of the app (justification, language, volume
+keys) and to all building blocks: a reading page with chapters, a calendar with month, day and
+list, and all controls, buttons, fields, pickers, sheets, type and icons.
 
 ```sh
 ./gradlew :showcase:assembleDebug       # build/outputs/apk/debug/showcase-debug.apk

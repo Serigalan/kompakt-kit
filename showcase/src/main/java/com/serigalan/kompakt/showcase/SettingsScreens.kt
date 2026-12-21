@@ -61,13 +61,17 @@ import com.serigalan.kompakt.kit.backAction
 import com.serigalan.kompakt.kit.pagedItem
 import com.serigalan.kompakt.kit.rememberPagedState
 
+/** The page behind the settings icon, as in Messages; here it also leads to every building block. */
 @Composable
-fun MenuScreen(nav: NavStack<Screen>) {
+fun SettingsScreen(nav: NavStack<Screen>) {
     Column(Modifier.fillMaxSize()) {
-        Header(title = stringResource(R.string.tab_menu))
-        val state = rememberPagedState()
-        PagedList(state, inset = false) {
-            Section.entries.forEach { section ->
+        Header(title = stringResource(R.string.settings), left = backAction { nav.back() })
+        PagedList(rememberPagedState(), inset = false) {
+            MenuRow(stringResource(Section.GENERAL.title), onClick = { nav.open(Screen.Page(Section.GENERAL)) })
+            SectionHeading(stringResource(R.string.building_blocks))
+            MenuRow(stringResource(R.string.page_reading), onClick = { nav.open(Screen.Reading) })
+            MenuRow(stringResource(R.string.page_calendar), onClick = { nav.open(Screen.Calendar) })
+            Section.entries.filter { it != Section.GENERAL }.forEach { section ->
                 MenuRow(stringResource(section.title), onClick = { nav.open(Screen.Page(section)) })
             }
         }
@@ -88,7 +92,7 @@ fun SectionScreen(nav: NavStack<Screen>, settings: Settings, demo: Demo, section
             Section.EMPTY -> EmptyState(stringResource(R.string.empty_text))
             Section.TYPE -> PagedList(state) { TypeScale() }
             Section.GLYPHS -> PagedList(state) { GlyphTable() }
-            Section.SETTINGS -> PagedList(state, inset = false) { SettingsRows(settings) }
+            Section.GENERAL -> PagedList(state, inset = false) { SettingsRows(settings) }
             Section.DATE, Section.TIME -> Unit
         }
     }
@@ -289,7 +293,7 @@ private fun GlyphTable() {
             row.forEach { (name, icon) ->
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(icon, contentDescription = name, tint = Ink, modifier = Modifier.size(30.dp))
-                    TextMMD(text = name, modifier = Modifier.padding(top = 4.dp), style = KitType.Caption.copy(fontSize = 13.sp), textAlign = TextAlign.Center, maxLines = 1)
+                    TextMMD(text = name, modifier = Modifier.padding(top = 4.dp), style = KitType.Caption.copy(fontSize = 12.sp), textAlign = TextAlign.Center, maxLines = 1, softWrap = false)
                 }
             }
             repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }

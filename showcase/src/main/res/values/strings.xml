@@ -2,10 +2,9 @@
 <resources>
     <string name="app_name" translatable="false">Kompakt Kit</string>
 
-    <string name="tab_messages">Chats</string>
-    <string name="tab_reading">Reading</string>
-    <string name="tab_calendar">Calendar</string>
-    <string name="tab_menu">Menu</string>
+    <string name="messages">Messages</string>
+    <string name="page_reading">Reading</string>
+    <string name="page_calendar">Calendar</string>
 
     <string name="section_controls">Choices</string>
     <string name="section_buttons">Buttons</string>
@@ -17,7 +16,9 @@
     <string name="section_empty">Empty list</string>
     <string name="section_type">Type</string>
     <string name="section_glyphs">Icons</string>
-    <string name="section_settings">Settings</string>
+    <string name="section_general">General</string>
+    <string name="settings">Settings</string>
+    <string name="building_blocks">Building blocks</string>
 
     <string name="cancel">Cancel</string>
     <string name="close">Close</string>
@@ -51,13 +52,12 @@
     <string name="undone">Undone.</string>
     <string name="done">Saved.</string>
 
-    <string name="chapter_of">Chapter %1$d of %2$d</string>
-    <string name="chapter_short">C%1$d</string>
+    <string name="chapter">Chapter %1$d</string>
     <string name="chapter_previous">Previous chapter</string>
     <string name="chapter_next">Next chapter</string>
     <string name="link_tapped">Link:</string>
     <string name="chapter1_title">E-paper</string>
-    <string name="chapter1_text">An e-ink screen does not glow. It is made of tiny [microcapsules] in which black and white pigments float. An electric field pulls one kind up and the other down, and the picture stays until it is written anew. A still picture therefore needs no power, and the text is easy to read even in sunlight.\n\n# Why turning pages is better\n\nEvery refresh of the screen takes time and leaves faint [ghosting]. Scrolling on such a screen makes it flicker, which is tiring. Turning pages redraws the picture only once per page. The kit therefore always breaks pages between two lines, and a heading never stays alone at the bottom of a page.\n\nPages turn with a swipe to the left or upwards, with the arrows of the page bar or with the [volume keys]. Which key turns forward can be set in the menu.</string>
+    <string name="chapter1_text">An e-ink screen does not glow. It is made of tiny [microcapsules] in which black and white pigments float. An electric field pulls one kind up and the other down, and the picture stays until it is written anew. A still picture therefore needs no power, and the text is easy to read even in sunlight.\n\n# Why turning pages is better\n\nEvery refresh of the screen takes time and leaves faint [ghosting]. Scrolling on such a screen makes it flicker, which is tiring. Turning pages redraws the picture only once per page. The kit therefore always breaks pages between two lines, and a heading never stays alone at the bottom of a page.\n\nPages turn with a swipe to the left or upwards, with the arrows of the page bar or with the [volume keys]. Which key turns forward can be chosen in the settings.</string>
     <string name="chapter2_title">Justified</string>
     <string name="chapter2_text">Justified text makes a page look calm, because both margins are straight. So that the spaces between words do not grow too wide, the kit hyphenates long words by the rules of the language. In English this helps with words such as incomprehensibility, characteristically or internationalisation.\n\nLinks in the text have a dashed underline, as in [Kompendium]. Tapping a link here only tells which one it was.\n\n# One page, one thought\n\nOn a small screen it helps when every page stands on its own. The page bar on the right shows how far you are, and it disappears when everything fits on one page.</string>
     <string name="chapter3_title">Black on white</string>
@@ -107,7 +107,7 @@
     <string name="show_info">Notice</string>
     <string name="show_info_detail">Icon, title and text, centred</string>
     <string name="show_message">Short message</string>
-    <string name="show_message_detail">Above the tab bar, with an action</string>
+    <string name="show_message_detail">At the foot of the screen, with an action</string>
     <string name="discard_title">Discard draft?</string>
     <string name="discard_text">The text you wrote will be lost.</string>
     <string name="discard">Discard</string>

@@ -3,7 +3,7 @@ package com.serigalan.kompakt.kit
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableStateListOf
 
-/** Stack of screens: a tab resets it, opening pushes, back pops. */
+/** Stack of screens above the first page: opening pushes, back pops, [reset] starts over. */
 @Stable
 class NavStack<T : Any>(root: T) {
     val stack = mutableStateListOf(root)

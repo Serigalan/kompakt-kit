@@ -84,9 +84,10 @@ fun ChatsScreen(nav: NavStack<Screen>, demo: Demo, archive: Boolean = false) {
             Header(title = stringResource(R.string.archived), left = backAction { nav.back() })
         } else {
             Header(
-                title = stringResource(R.string.tab_messages),
+                title = stringResource(R.string.messages),
                 actions = listOf(
                     HeaderAction(Glyphs.Search, stringResource(R.string.search)) { nav.open(Screen.Search) },
+                    HeaderAction(Glyphs.Settings, stringResource(R.string.settings)) { nav.open(Screen.Settings) },
                     HeaderAction(Glyphs.Add, stringResource(R.string.new_message), style = HeaderAction.Style.FILLED) {
                         // With every conversation deleted, the plus brings the examples back.
                         if (all.isEmpty()) demo.conversations = null else overlays.tell(demoOnly)

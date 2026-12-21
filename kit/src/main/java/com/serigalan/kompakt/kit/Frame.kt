@@ -4,11 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
@@ -19,17 +16,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 
 /**
- * The frame of an app: the screen, the message of [Overlays.tell] and the bottom tab bar (hidden
- * while the keyboard is open), with a sheet of [Overlays.show] on top of all of it.
+ * The frame of an app: the screen, over its foot the message of [Overlays.tell], and a sheet of
+ * [Overlays.show] on top of both. There is no bar for getting around: as in Messages, an app has
+ * one first page, the header leads to the others, and each of them has a way back.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AppFrame(
-    tabs: List<TabItem>,
-    selected: Int?,
-    onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    showTabs: Boolean = true,
     overlays: Overlays = remember { Overlays() },
     content: @Composable () -> Unit,
 ) {
@@ -40,13 +33,8 @@ fun AppFrame(
                 .background(Paper)
                 .windowInsetsPadding(WindowInsets.safeDrawing),
         ) {
-            Column(Modifier.fillMaxSize()) {
-                Box(Modifier.weight(1f)) {
-                    content()
-                    MessageBar(overlays, Modifier.align(Alignment.BottomCenter))
-                }
-                if (showTabs && tabs.isNotEmpty() && !WindowInsets.isImeVisible) MainTabs(tabs, selected, onSelect)
-            }
+            content()
+            MessageBar(overlays, Modifier.align(Alignment.BottomCenter))
             val sheet = overlays.sheet
             if (sheet != null) {
                 BackHandler { overlays.dismiss() }

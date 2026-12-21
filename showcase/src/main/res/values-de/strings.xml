@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tab_messages">Chats</string>
-    <string name="tab_reading">Lesen</string>
-    <string name="tab_calendar">Kalender</string>
-    <string name="tab_menu">Menü</string>
+    <string name="messages">Nachrichten</string>
+    <string name="page_reading">Lesen</string>
+    <string name="page_calendar">Kalender</string>
 
     <string name="section_controls">Auswahl</string>
     <string name="section_buttons">Knöpfe</string>
@@ -15,7 +14,9 @@
     <string name="section_empty">Leere Liste</string>
     <string name="section_type">Schrift</string>
     <string name="section_glyphs">Symbole</string>
-    <string name="section_settings">Einstellungen</string>
+    <string name="section_general">Allgemein</string>
+    <string name="settings">Einstellungen</string>
+    <string name="building_blocks">Bausteine</string>
 
     <string name="cancel">Abbrechen</string>
     <string name="close">Schließen</string>
@@ -49,13 +50,12 @@
     <string name="undone">Rückgängig gemacht.</string>
     <string name="done">Gespeichert.</string>
 
-    <string name="chapter_of">Kapitel %1$d von %2$d</string>
-    <string name="chapter_short">K%1$d</string>
+    <string name="chapter">Kapitel %1$d</string>
     <string name="chapter_previous">Vorheriges Kapitel</string>
     <string name="chapter_next">Nächstes Kapitel</string>
     <string name="link_tapped">Link:</string>
     <string name="chapter1_title">E-Papier</string>
-    <string name="chapter1_text">Ein E-Ink-Bildschirm leuchtet nicht. Er besteht aus winzigen [Mikrokapseln], in denen schwarze und weiße Farbteilchen schwimmen. Ein elektrisches Feld zieht die einen nach oben und die anderen nach unten, und das Bild bleibt stehen, bis es neu geschrieben wird. Ein stehendes Bild braucht deshalb keinen Strom, und der Text lässt sich auch in der Sonne gut lesen.\n\n# Warum Blättern besser ist\n\nJede Bildschirmaktualisierung kostet Zeit und hinterlässt leichte [Geisterbilder]. Wer auf einem solchen Bildschirm scrollt, sieht ein Flimmern, das ermüdet. Seitenweises Blättern schreibt das Bild dagegen nur einmal pro Seite neu. Die Bibliothek bricht Seiten deshalb immer zwischen zwei Zeilen um, und eine Überschrift bleibt nie allein am Seitenende stehen.\n\nUmgeblättert wird mit einem Wisch nach links oder oben, mit den Pfeilen der Seitenleiste oder mit den [Lautstärketasten]. Welche Taste vorwärts blättert, lässt sich im Menü einstellen.</string>
+    <string name="chapter1_text">Ein E-Ink-Bildschirm leuchtet nicht. Er besteht aus winzigen [Mikrokapseln], in denen schwarze und weiße Farbteilchen schwimmen. Ein elektrisches Feld zieht die einen nach oben und die anderen nach unten, und das Bild bleibt stehen, bis es neu geschrieben wird. Ein stehendes Bild braucht deshalb keinen Strom, und der Text lässt sich auch in der Sonne gut lesen.\n\n# Warum Blättern besser ist\n\nJede Bildschirmaktualisierung kostet Zeit und hinterlässt leichte [Geisterbilder]. Wer auf einem solchen Bildschirm scrollt, sieht ein Flimmern, das ermüdet. Seitenweises Blättern schreibt das Bild dagegen nur einmal pro Seite neu. Die Bibliothek bricht Seiten deshalb immer zwischen zwei Zeilen um, und eine Überschrift bleibt nie allein am Seitenende stehen.\n\nUmgeblättert wird mit einem Wisch nach links oder oben, mit den Pfeilen der Seitenleiste oder mit den [Lautstärketasten]. Welche Taste vorwärts blättert, lässt sich in den Einstellungen festlegen.</string>
     <string name="chapter2_title">Blocksatz</string>
     <string name="chapter2_text">Blocksatz lässt eine Seite ruhig wirken, weil beide Ränder gerade sind. Damit die Wortabstände dabei nicht zu groß werden, trennt die Bibliothek lange Wörter nach den Regeln der jeweiligen Sprache. Gerade im Deutschen mit Zusammensetzungen wie Donaudampfschifffahrtsgesellschaft oder Rechtschreibreformkommission macht das einen großen Unterschied.\n\nLinks im Text sind gestrichelt unterstrichen, so wie im [Kompendium]. Ein Tippen auf einen Link meldet hier nur, welcher es war.\n\n# Eine Seite, ein Gedanke\n\nAuf einem kleinen Bildschirm hilft es, wenn jede Seite für sich steht. Die Seitenleiste rechts zeigt, wie weit man ist, und verschwindet, wenn alles auf eine Seite passt.</string>
     <string name="chapter3_title">Schwarz auf Weiß</string>
@@ -105,7 +105,7 @@
     <string name="show_info">Hinweis</string>
     <string name="show_info_detail">Symbol, Titel und Text, mittig</string>
     <string name="show_message">Kurze Meldung</string>
-    <string name="show_message_detail">Über der Reiterleiste, mit Aktion</string>
+    <string name="show_message_detail">Am unteren Rand, mit Aktion</string>
     <string name="discard_title">Entwurf verwerfen?</string>
     <string name="discard_text">Der geschriebene Text geht verloren.</string>
     <string name="discard">Verwerfen</string>

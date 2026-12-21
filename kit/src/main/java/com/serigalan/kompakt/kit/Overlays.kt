@@ -39,8 +39,8 @@ import com.mudita.mmd.components.text.TextMMD
 import kotlinx.coroutines.delay
 
 /**
- * Things shown above the screen: one bottom sheet at a time and a short message above the tab
- * bar. [AppFrame] draws them; screens reach them through [LocalOverlays].
+ * Things shown above the screen: one bottom sheet at a time and a short message at
+ * the foot. [AppFrame] draws them; screens reach them through [LocalOverlays].
  */
 @Stable
 class Overlays {
@@ -59,7 +59,7 @@ class Overlays {
         sheet = null
     }
 
-    /** Shows [text] above the tab bar for a few seconds, with an optional action. */
+    /** Shows [text] at the foot of the screen for a few seconds, with an optional action. */
     fun tell(text: String, action: String? = null, onAction: (() -> Unit)? = null) {
         message = Message(text, action, onAction, ++serial)
     }
@@ -154,7 +154,7 @@ fun InfoSheet(title: String, text: String?, onClose: () -> Unit, icon: ImageVect
 }
 
 /**
- * The message of [Overlays.tell], as in Messages: white on black above the tab bar, gone after
+ * The message of [Overlays.tell], as in Messages: white on black at the foot of the screen, gone after
  * 4 seconds or with a tap. It lies over the screen, so that no list has to be laid out again.
  */
 @Composable

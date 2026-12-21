@@ -75,11 +75,8 @@ class ShowcaseTest {
         settle()
     }
 
-    /** The tab bar comes after the screen, so its label is the last node with the text. */
-    private fun tab(id: Int) {
-        rule.onAllNodesWithText(str(id)).onLast().performClick()
-        settle()
-    }
+    /** As in Messages, the icon in the header leads from the conversations to the settings. */
+    private fun settings() = clickDescription(str(R.string.settings))
 
     private fun back() {
         clickDescription(str(com.serigalan.kompakt.kit.R.string.kit_back))
@@ -133,7 +130,8 @@ class ShowcaseTest {
     }
 
     @Test fun reading() {
-        tab(R.string.tab_reading)
+        settings()
+        click(str(R.string.page_reading))
         shot("08-reading")
         assertTrue(rule.onAllNodesWithContentDescription(str(com.serigalan.kompakt.kit.R.string.kit_page_next)).fetchSemanticsNodes().isNotEmpty())
         press(KeyEvent.KEYCODE_VOLUME_DOWN)
@@ -149,7 +147,8 @@ class ShowcaseTest {
     }
 
     @Test fun calendar() {
-        tab(R.string.tab_calendar)
+        settings()
+        click(str(R.string.page_calendar))
         shot("11-calendar-month")
         click(str(R.string.tab_day))
         shot("12-calendar-day")
@@ -157,9 +156,9 @@ class ShowcaseTest {
         shot("13-calendar-list")
     }
 
-    @Test fun menu() {
-        tab(R.string.tab_menu)
-        shot("14-menu")
+    @Test fun blocks() {
+        settings()
+        shot("14-settings")
         click(str(R.string.section_controls))
         shot("15-controls")
         // Without syncing, "only on Wi-Fi" cannot be used and is grey.
@@ -180,6 +179,8 @@ class ShowcaseTest {
         click(str(R.string.section_date))
         shot("19-date")
         click(str(R.string.ready))
+        press(KeyEvent.KEYCODE_VOLUME_DOWN)
+        shot("14-settings-page-2")
         click(str(R.string.section_time))
         shot("20-time")
         clickDescription(activity.getString(com.serigalan.kompakt.kit.R.string.kit_later, activity.getString(com.serigalan.kompakt.kit.R.string.kit_minute)))
@@ -191,8 +192,6 @@ class ShowcaseTest {
         clickDescription(str(R.string.close))
         assertEquals(false, exists(str(R.string.info_text)))
         back()
-        press(KeyEvent.KEYCODE_VOLUME_DOWN)
-        shot("22-menu-page-2")
         click(str(R.string.section_empty))
         shot("23-empty")
         back()
@@ -203,15 +202,14 @@ class ShowcaseTest {
         shot("25-glyphs")
         press(KeyEvent.KEYCODE_VOLUME_DOWN)
         shot("25-glyphs-page-2")
-        press(KeyEvent.KEYCODE_VOLUME_DOWN)
-        shot("25-glyphs-page-3")
         back()
-        click(str(R.string.section_settings))
-        shot("26-settings")
+        press(KeyEvent.KEYCODE_VOLUME_UP)
+        click(str(R.string.section_general))
+        shot("26-general")
         click("English")
-        assertTrue(exists("Settings"))
-        shot("27-settings-english")
+        assertTrue(exists("General"))
+        shot("27-general-english")
         press(KeyEvent.KEYCODE_VOLUME_DOWN)
-        shot("28-settings-page-2")
+        shot("28-general-page-2")
     }
 }
