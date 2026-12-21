@@ -1,6 +1,5 @@
 package com.serigalan.kompakt.showcase
 
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -12,9 +11,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -23,35 +27,39 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mudita.mmd.components.text.TextMMD
 import com.serigalan.kompakt.kit.ButtonSize
 import com.serigalan.kompakt.kit.CheckRow
+import com.serigalan.kompakt.kit.ChoiceRow
 import com.serigalan.kompakt.kit.ConfirmSheet
+import com.serigalan.kompakt.kit.DatePicker
 import com.serigalan.kompakt.kit.EmptyState
+import com.serigalan.kompakt.kit.EntryRow
 import com.serigalan.kompakt.kit.GlyphButton
 import com.serigalan.kompakt.kit.Glyphs
 import com.serigalan.kompakt.kit.Header
+import com.serigalan.kompakt.kit.HeaderAction
 import com.serigalan.kompakt.kit.InfoSheet
-import com.serigalan.kompakt.kit.InputField
 import com.serigalan.kompakt.kit.Ink
+import com.serigalan.kompakt.kit.InputField
 import com.serigalan.kompakt.kit.KitType
 import com.serigalan.kompakt.kit.LocalOverlays
 import com.serigalan.kompakt.kit.MenuRow
 import com.serigalan.kompakt.kit.NavStack
 import com.serigalan.kompakt.kit.PageText
 import com.serigalan.kompakt.kit.PagedList
-import com.serigalan.kompakt.kit.rememberPagedState
 import com.serigalan.kompakt.kit.PrimaryButton
-import com.serigalan.kompakt.kit.ChoiceRow
-import com.serigalan.kompakt.kit.EntryRow
 import com.serigalan.kompakt.kit.SearchPill
 import com.serigalan.kompakt.kit.SecondaryButton
 import com.serigalan.kompakt.kit.SectionHeading
 import com.serigalan.kompakt.kit.SwitchRow
+import com.serigalan.kompakt.kit.TimePicker
 import com.serigalan.kompakt.kit.VolumeKeys
 import com.serigalan.kompakt.kit.WideButton
 import com.serigalan.kompakt.kit.backAction
 import com.serigalan.kompakt.kit.pagedItem
+import com.serigalan.kompakt.kit.rememberPagedState
 
 @Composable
 fun MenuScreen(nav: NavStack<Screen>) {
@@ -68,6 +76,7 @@ fun MenuScreen(nav: NavStack<Screen>) {
 
 @Composable
 fun SectionScreen(nav: NavStack<Screen>, settings: Settings, demo: Demo, section: Section) {
+    if (section == Section.DATE || section == Section.TIME) return Picker(nav, demo, section)
     Column(Modifier.fillMaxSize()) {
         Header(title = stringResource(section.title), left = backAction { nav.back() })
         val state = rememberPagedState(section)
@@ -76,17 +85,34 @@ fun SectionScreen(nav: NavStack<Screen>, settings: Settings, demo: Demo, section
             Section.BUTTONS -> PagedList(state) { Buttons() }
             Section.INPUT -> PagedList(state, inset = false) { Inputs(demo) }
             Section.DIALOGS -> PagedList(state) { Dialogs() }
-            Section.EMPTY -> EmptyState(
-                title = stringResource(R.string.empty_title),
-                icon = Glyphs.Message,
-                text = stringResource(R.string.empty_text),
-                action = stringResource(R.string.new_message),
-                onAction = { nav.back() },
-            )
+            Section.EMPTY -> EmptyState(stringResource(R.string.empty_text))
             Section.TYPE -> PagedList(state) { TypeScale() }
             Section.GLYPHS -> PagedList(state) { GlyphTable() }
             Section.SETTINGS -> PagedList(state, inset = false) { SettingsRows(settings) }
+            Section.DATE, Section.TIME -> Unit
         }
+    }
+}
+
+/** Date and time are chosen on a page of their own: the cross leaves everything as it was, the word takes it over. */
+@Composable
+private fun Picker(nav: NavStack<Screen>, demo: Demo, section: Section) {
+    var date by remember { mutableStateOf(demo.date) }
+    var minute by remember { mutableIntStateOf(demo.minute) }
+    val ready = stringResource(R.string.ready)
+    Column(Modifier.fillMaxSize()) {
+        Header(
+            title = stringResource(section.title),
+            left = HeaderAction(Glyphs.Close, stringResource(R.string.close)) { nav.back() },
+            actions = listOf(
+                HeaderAction(null, ready, label = ready, style = HeaderAction.Style.FILLED) {
+                    demo.date = date
+                    demo.minute = minute
+                    nav.back()
+                },
+            ),
+        )
+        if (section == Section.DATE) DatePicker(date, { date = it }) else TimePicker(minute, { minute = it })
     }
 }
 
@@ -169,7 +195,7 @@ private fun Buttons() {
             GlyphButton(Glyphs.Close, close, { tell(close) })
             GlyphButton(Glyphs.Delete, delete, { tell(delete) })
             GlyphButton(Glyphs.Edit, edit, { tell(edit) }, filled = true)
-            GlyphButton(Glyphs.Settings, edit, { tell(edit) }, outlined = false, size = 48.dp)
+            GlyphButton(Glyphs.Settings, edit, { tell(edit) }, outlined = false)
         }
     }
     Item(stringResource(R.string.wide_button)) {
@@ -241,11 +267,14 @@ private fun Dialogs() {
 @Composable
 private fun TypeScale() {
     val styles: List<Pair<String, TextStyle>> = listOf(
-        "Headline 28" to KitType.Headline,
-        "Title 24" to KitType.Title,
-        "Label 20" to KitType.Label,
-        "LabelPlain 20" to KitType.LabelPlain,
-        "Body 20" to KitType.Body,
+        "Headline 36" to KitType.Headline,
+        "TitleLarge 31" to KitType.TitleLarge,
+        "Title 25" to KitType.Title,
+        "TitleSmall 23" to KitType.TitleSmall,
+        "BodyLarge 23" to KitType.BodyLarge,
+        "Label 21" to KitType.Label,
+        "Name 21" to KitType.Name,
+        "Body 21" to KitType.Body,
         "Heading 18" to KitType.Heading,
         "BodySmall 18" to KitType.BodySmall,
         "Caption 15" to KitType.Caption,
@@ -260,7 +289,7 @@ private fun GlyphTable() {
             row.forEach { (name, icon) ->
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(icon, contentDescription = name, tint = Ink, modifier = Modifier.size(30.dp))
-                    TextMMD(text = name, modifier = Modifier.padding(top = 4.dp), style = KitType.Caption, textAlign = TextAlign.Center, maxLines = 1)
+                    TextMMD(text = name, modifier = Modifier.padding(top = 4.dp), style = KitType.Caption.copy(fontSize = 13.sp), textAlign = TextAlign.Center, maxLines = 1)
                 }
             }
             repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }

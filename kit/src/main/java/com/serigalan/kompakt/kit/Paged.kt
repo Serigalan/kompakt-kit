@@ -1,15 +1,12 @@
 package com.serigalan.kompakt.kit
 
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -19,12 +16,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberUpdatedState
@@ -38,7 +34,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputScope
@@ -347,20 +343,21 @@ suspend fun PointerInputScope.detectPageSwipes(onTurn: (forward: Boolean) -> Uni
 @Composable
 fun PageBar(state: Pager, modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier.width(40.dp).fillMaxHeight().padding(bottom = 2.dp),
+        modifier = modifier.width(40.dp).fillMaxHeight(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Arrow(up = true, enabled = state.canBack, onClick = { state.turn(false) }, onLongClick = { state.go(0) })
         Canvas(
             Modifier
                 .weight(1f)
-                .width(6.dp)
+                .padding(vertical = 4.dp)
+                .width(8.dp)
                 .pointerInput(state) {
                     detectTapGestures { at -> state.go((at.y / size.height * state.count).toInt()) }
                 },
         ) {
             val stroke = 1.dp.toPx()
-            val radius = CornerRadius(8.dp.toPx())
+            val radius = CornerRadius(4.dp.toPx())
             drawRoundRect(
                 Ink,
                 topLeft = Offset(stroke / 2, stroke / 2),
@@ -389,7 +386,7 @@ private fun Arrow(up: Boolean, enabled: Boolean, onClick: () -> Unit, onLongClic
     }
     Box(
         modifier = Modifier
-            .size(width = 40.dp, height = 48.dp)
+            .size(width = 40.dp, height = 44.dp)
             .semantics { contentDescription = description }
             .combinedClickable(
                 enabled = enabled,

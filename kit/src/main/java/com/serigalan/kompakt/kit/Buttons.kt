@@ -1,6 +1,7 @@
 package com.serigalan.kompakt.kit
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,12 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -41,34 +36,10 @@ enum class ButtonSize(val height: Dp, val radius: Dp, val padding: Dp, val gap: 
     MEDIUM(48.dp, 12.dp, 18.dp, 8.dp),
     SMALL(36.dp, 8.dp, 10.dp, 6.dp);
 
-    /** Regular weight, as Sotto's buttons have it. */
-    val text: TextStyle get() = if (this == SMALL) KitType.BodySmall else KitType.Body
+    val text: TextStyle get() = if (this == LARGE) KitType.LabelLarge else KitType.Label
 }
 
-/**
- * The frame of a button: filled black, or a 2 dp black outline. A button that cannot be used
- * is never grey: it loses its fill and its outline is dotted, like the arrows of the page bar.
- */
-fun Modifier.buttonFrame(filled: Boolean, enabled: Boolean, radius: Dp): Modifier =
-    if (filled && enabled) {
-        background(Ink, RoundedCornerShape(radius))
-    } else {
-        drawBehind {
-            val stroke = 2.dp.toPx()
-            drawRoundRect(
-                Ink,
-                topLeft = Offset(stroke / 2, stroke / 2),
-                size = Size(size.width - stroke, size.height - stroke),
-                cornerRadius = CornerRadius(radius.toPx() - stroke / 2),
-                style = Stroke(
-                    width = stroke,
-                    pathEffect = if (enabled) null else PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx())),
-                ),
-            )
-        }
-    }
-
-/** Filled black button for the main action, such as "Delete" in a confirmation; outlined until it can be used. */
+/** Filled black button for the main action, such as "Delete" in a confirmation. */
 @Composable
 fun PrimaryButton(
     label: String?,
@@ -104,12 +75,13 @@ private fun KitButton(
     description: String?,
 ) {
     val shape = RoundedCornerShape(size.radius)
-    val content = if (filled && enabled) Paper else Ink
+    val frame = if (enabled) Ink else Faint
+    val content = if (filled) Paper else frame
     Row(
         modifier = modifier
             .heightIn(min = size.height)
             .clip(shape)
-            .buttonFrame(filled, enabled, size.radius)
+            .then(if (filled) Modifier.background(frame, shape) else Modifier.border(2.dp, frame, shape))
             .clickable(enabled = enabled, role = Role.Button, interactionSource = null, indication = null, onClick = onClick)
             .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
             .padding(horizontal = size.padding),
@@ -139,21 +111,25 @@ fun GlyphButton(
     outlined: Boolean = true,
     filled: Boolean = false,
     enabled: Boolean = true,
-    size: Dp = 40.dp,
 ) {
+    val shape = RoundedCornerShape(11.dp)
+    val frame = if (enabled) Ink else Faint
     Box(
         modifier = modifier
-            .size(maxOf(size, 48.dp))
+            .size(48.dp)
             .clickable(enabled = enabled, role = Role.Button, interactionSource = null, indication = null, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         if (outlined || filled) {
-            Box(Modifier.size(size).buttonFrame(filled, enabled, 11.dp), contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = null, tint = if (filled && enabled) Paper else Ink, modifier = Modifier.size(24.dp))
+            Box(
+                Modifier.size(40.dp).then(if (filled) Modifier.background(frame, shape) else Modifier.border(2.dp, frame, shape)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, contentDescription = null, tint = if (filled) Paper else frame, modifier = Modifier.size(24.dp))
             }
         } else {
-            Icon(icon, contentDescription = null, tint = Ink, modifier = Modifier.size(30.dp))
+            Icon(icon, contentDescription = null, tint = frame, modifier = Modifier.size(30.dp))
         }
     }
 }
@@ -175,7 +151,7 @@ fun WideButton(
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(shape)
-            .buttonFrame(filled = false, enabled = true, radius = 12.dp)
+            .border(2.dp, Ink, shape)
             .clickable(role = Role.Button, interactionSource = null, indication = null, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -221,7 +197,7 @@ fun StepBar(
         TextMMD(
             text = label,
             modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-            style = KitType.Label,
+            style = KitType.Name,
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -241,11 +217,12 @@ internal fun StepFrame(
 ) {
     val size = ButtonSize.SMALL
     val shape = RoundedCornerShape(size.radius)
+    val frame = if (enabled) Ink else Faint
     Box(
         modifier = Modifier
             .heightIn(min = size.height)
             .clip(shape)
-            .buttonFrame(filled, enabled, size.radius)
+            .then(if (filled) Modifier.background(frame, shape) else Modifier.border(2.dp, frame, shape))
             .clickable(enabled = enabled, role = Role.Button, interactionSource = null, indication = null, onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = description }
             .padding(horizontal = size.padding),

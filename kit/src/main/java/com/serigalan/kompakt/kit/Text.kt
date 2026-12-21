@@ -70,9 +70,6 @@ fun PageText(
     val links = remember(text) { text.getStringAnnotations(LINK, 0, text.length).map { it.start until it.end } }
     val hasLinks = onLink != null && links.isNotEmpty()
     val measurer = rememberTextMeasurer(cacheSize = 1)
-    val hyphen = remember(style) {
-        if (links.isNotEmpty() && style.textAlign == TextAlign.Justify) measurer.measure("-", style).getBoundingBox(0).width else 0f
-    }
     val positions = remember { arrayOfNulls<LinePositions>(1) }
     val dashes = if (links.isNotEmpty()) Modifier.drawBehind { positions[0]?.let { dashedUnderlines(it, links) } } else Modifier
     val tap = if (hasLinks) {
@@ -92,7 +89,7 @@ fun PageText(
         style = style,
         onTextLayout = {
             source.layout = it
-            positions[0] = if (links.isNotEmpty()) LinePositions(it, hyphen) else null
+            positions[0] = if (links.isNotEmpty()) LinePositions(it) { piece -> measurer.measure(piece, style.copy(textAlign = TextAlign.Start)).getLineRight(0) } else null
         },
     )
 }
@@ -100,9 +97,10 @@ fun PageText(
 /**
  * Horizontal positions in laid-out text. In a justified line Android reports character positions
  * as if the line were not stretched; only the line ends are right. Here the width added to each
- * space is put back, so that underlines and taps meet the words on screen.
+ * space is put back, so that underlines and taps meet the words on screen. [width] measures a
+ * piece of text in the same style.
  */
-internal class LinePositions(val layout: TextLayoutResult, hyphenWidth: Float) {
+class LinePositions(val layout: TextLayoutResult, width: (String) -> Float) {
     private val text = layout.layoutInput.text.text
     private val stretch = FloatArray(layout.lineCount)
 
@@ -116,9 +114,11 @@ internal class LinePositions(val layout: TextLayoutResult, hyphenWidth: Float) {
                 if (end <= start || text[breakAt - 1] == '\n') continue
                 val spaces = (start until end).count { text[it] == ' ' }
                 if (spaces == 0) continue
-                // A word broken inside gets a hyphen, which takes part of the line's width.
+                // A word broken inside gets a hyphen, which takes part of the line's width. Android then
+                // gives the line's edge as the right side of the last letter, so that letter is measured.
                 val hyphenated = breakAt < text.length && text[breakAt - 1].isLetterOrDigit() && text[breakAt].isLetterOrDigit()
-                val natural = layout.getBoundingBox(end - 1).right - layout.getLineLeft(line) + if (hyphenated) hyphenWidth else 0f
+                val last = layout.getBoundingBox(end - 1)
+                val natural = (if (hyphenated) last.left + width(text[end - 1] + "-") else last.right) - layout.getLineLeft(line)
                 val full = layout.getLineRight(line) - layout.getLineLeft(line)
                 // Negative when the line breaker narrowed the spaces to fit one more word.
                 stretch[line] = (full - natural) / spaces

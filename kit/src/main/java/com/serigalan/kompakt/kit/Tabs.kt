@@ -102,7 +102,7 @@ fun TopTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, modifi
                     TextMMD(
                         text = label,
                         modifier = Modifier.padding(vertical = 12.dp),
-                        style = KitType.LabelPlain.copy(fontWeight = if (current) FontWeight.Bold else FontWeight.Normal),
+                        style = KitType.LabelPlain.copy(fontSize = 20.sp, fontWeight = if (current) FontWeight.Bold else FontWeight.Normal),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

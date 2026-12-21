@@ -2,6 +2,7 @@ package com.serigalan.kompakt.showcase
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -12,20 +13,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.serigalan.kompakt.kit.EmptyState
 import com.serigalan.kompakt.kit.Glyphs
 import com.serigalan.kompakt.kit.Header
 import com.serigalan.kompakt.kit.HeaderAction
 import com.serigalan.kompakt.kit.LocalOverlays
 import com.serigalan.kompakt.kit.MonthGrid
+import com.serigalan.kompakt.kit.MonthSteppers
 import com.serigalan.kompakt.kit.PagedList
-import com.serigalan.kompakt.kit.rememberPagedState
 import com.serigalan.kompakt.kit.SectionHeading
 import com.serigalan.kompakt.kit.StepBar
 import com.serigalan.kompakt.kit.TimeRow
 import com.serigalan.kompakt.kit.TopTabs
 import com.serigalan.kompakt.kit.dayTitle
 import com.serigalan.kompakt.kit.monthTitle
+import com.serigalan.kompakt.kit.rememberPagedState
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -63,7 +66,9 @@ fun CalendarScreen() {
             selected = tab,
             onSelect = { tab = it },
         )
-        if (tab == 1) {
+        if (tab == 0) {
+            MonthSteppers(month, { month = it }, Modifier.padding(vertical = 4.dp))
+        } else if (tab == 1) {
             StepBar(
                 label = dayTitle(selected, short = true),
                 onPrevious = { selected = selected.minusDays(1) },
@@ -86,15 +91,16 @@ fun CalendarScreen() {
                 selected = selected,
                 onSelect = {
                     selected = it
+                    month = YearMonth.from(it)
                     tab = 1
                 },
+                modifier = Modifier.weight(1f),
                 today = today,
-                events = { on(it).size },
             )
             1 -> {
                 val list = on(selected)
                 if (list.isEmpty()) {
-                    EmptyState(title = stringResource(R.string.no_events), icon = Glyphs.Calendar)
+                    EmptyState(stringResource(R.string.no_events))
                 } else {
                     val state = rememberPagedState(selected)
                     PagedList(state, inset = false) {

@@ -6,40 +6,46 @@ Building blocks for Jetpack Compose apps on the **Mudita Kompakt**, the 480 × 8
 needs and MMD leaves out: pages instead of scrolling, page turns with the volume keys,
 headers, lists, tabs, notices and a month calendar.
 
-The look is that of [Sotto](https://github.com/Serigalan/still), the Signal client for the
-Kompakt, which takes it from Mudita's own Messages app: a bold title over a heavy rule,
-bold names over dotted lines, whole rows a page at a time, and nothing grey, because the
-panel can only show grey as a pattern of dots. What cannot be used is drawn dotted instead.
-Actions on an entry open a page of their own rather than a pop-up, which would leave ghosts
-on the display. The top tabs and the month grid follow the Kompakt calendar app.
+The look brings together three apps for the Kompakt, each where it does best:
+
+- **Mudita's Messages**: the header, the type (25, 21, 18 and 15 sp), buttons, switches, text
+  fields, sheets, the message bar and the list of appointments.
+- **[Sotto](https://github.com/Serigalan/still)**: conversations, settings, section headings,
+  icon buttons, tabs, the date and time pickers, the empty list and the manner of the icons.
+- **[CompactCalendar](https://github.com/dvdaltizer/compactcalendar-for-kompakt)**: the circles
+  and boxes of choices.
+
+Everything that can be used is black on white. Grey means that something cannot be used right
+now, or that a field is still empty.
 
 <p>
 <img src="docs/screenshots/01-chats.png" width="200" alt="Conversation list">
-<img src="docs/screenshots/02-chat-actions.png" width="200" alt="Actions on a conversation">
+<img src="docs/screenshots/03-confirm-sheet.png" width="200" alt="Question before deleting">
 <img src="docs/screenshots/08-reading.png" width="200" alt="Justified reading page">
-<img src="docs/screenshots/11-calendar-month.png" width="200" alt="Month calendar">
+<img src="docs/screenshots/19-date.png" width="200" alt="Date picker">
 </p>
 
 ## What is in it
 
 | Part | What it does |
 | --- | --- |
-| `KompaktTheme`, `KitType` | MMD theme and Sotto's type scale (Lato, 15 to 28 sp, bold and regular), black and white |
+| `KompaktTheme`, `KitType` | MMD theme and the type scale of Messages (Lato, 15 to 36 sp), black and white with one grey |
 | `PagedRows`, `RowPagerState` | A list of like rows a page at a time, stretched so that every page is exactly full |
 | `PagedList`, `Paged`, `PagedState`, `rememberPagedState` | Lays mixed content out on whole pages: no scrolling, no cut lines |
 | `PageBar`, `PageKeys`, `VolumeKeys` | The page bar (shown only when there is more than one page); volume keys and D-pad turn pages, music keeps its volume keys |
 | `AppFrame`, `MainTabs`, `NavStack` | Screen frame with the bottom tab bar, notices and sheets, and a back stack |
-| `Header`, `HeaderAction`, `backAction` | 64 dp header with a 3 dp rule: back, title with a small line above, icon, outlined and filled actions |
+| `Header`, `HeaderAction`, `backAction`, `SearchHeader` | 67 dp header with a 3 dp rule: back, title with a small line below, icon, outlined and filled actions; or a search field in place of the title |
 | `ConversationRow`, `FolderRow`, `StatusLine` | The conversation list of Sotto: unread dot and bold line, a solid rule after pinned rows, the archive as last row, the connection state at the foot |
-| `ListRow`, `EntryRow`, `MenuRow`, `ActionRow`, `SwitchRow`, `ChoiceRow`, `CheckRow`, `TimeRow`, `RemovableRow`, `SectionHeading` | Rows with dotted dividers; the chosen choice is bold with a tick; an action can ask for a second tap |
-| `PrimaryButton`, `SecondaryButton`, `GlyphButton`, `WideButton`, `StepBar` | Buttons in three sizes (56, 48, 36 dp); dotted when they cannot be used |
+| `ListRow`, `EntryRow`, `MenuRow`, `ActionRow`, `SwitchRow`, `ChoiceRow`, `CheckRow`, `TimeRow`, `RemovableRow`, `SectionHeading` | Rows with dotted dividers; choices have a circle or a box on the left and are bold when chosen |
+| `PrimaryButton`, `SecondaryButton`, `GlyphButton`, `WideButton`, `StepBar` | Buttons in three sizes (56, 48, 36 dp); grey when they cannot be used |
 | `TopTabs` | Tabs inside a screen, underlined |
-| `InputField`, `SearchPill` | Text fields with an underline, with or without a label, and a round search field |
-| `LocalOverlays`, `ConfirmSheet`, `InfoSheet`, `BottomSheet` | A short notice in a bordered box, with an optional action such as Undo; bottom sheets as in Messages |
-| `EmptyState` | Icon, title, text and an action for an empty screen |
-| `MonthGrid`, `monthTitle`, `dayTitle`, `firstDayOfWeek` | Month calendar with selection, today and event dots |
+| `InputField`, `SearchPill` | Text fields with a label and an underline, and a round search field |
+| `LocalOverlays`, `ConfirmSheet`, `InfoSheet`, `BottomSheet` | Bottom sheets that ask or tell, and a black message bar above the tabs with an optional action such as Undo |
+| `EmptyState` | One line that says why a list is empty and where to start |
+| `DatePicker`, `MonthSteppers`, `MonthGrid`, `TimePicker` | A month with today and the chosen day, optionally with event dots, month and year between arrows; a time set with arrows or typed in |
+| `monthTitle`, `dayTitle`, `firstDayOfWeek` | Dates in the language of the interface |
 | `PageText`, `typeset`, `appendLink` | Justified, hyphenated text with dashed links that fits the pages |
-| `Glyphs` | 28 line icons on a 24 grid |
+| `Glyphs` | 43 line icons on a 24 grid |
 | `AppLanguage` | Lets an app use another language than the phone |
 
 Texts of the kit are in English and German.
@@ -47,9 +53,9 @@ Texts of the kit are in English and German.
 ## Showcase
 
 The `showcase` app shows every part on four tabs: a conversation list with pinned rows, an
-archive, search, a page of actions on a long press, deleting with a second tap and undo; a
+archive, search, a page of actions on a long press, deleting with a question and undo; a
 reading page with chapters; a calendar with month, day and list; and a menu with all
-controls, buttons, fields, sheets, type and icons, plus settings for justification,
+controls, buttons, fields, pickers, sheets, type and icons, plus settings for justification,
 language and the volume keys.
 
 ```sh
@@ -138,7 +144,8 @@ fun Chats(chats: List<Chat>) {
 
 ## License
 
-Apache License 2.0, see [LICENSE](LICENSE).
+Apache License 2.0, see [LICENSE](LICENSE). The circles and boxes of choices follow
+CompactCalendar, MIT License, © 2026 David Altizer, see [NOTICE](NOTICE).
 
 Not affiliated with Mudita. Mudita, Mudita Kompakt and Mudita Mindful Design are names of
 Mudita sp. z o.o.

@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performTouchInput
 import com.serigalan.kompakt.kit.VolumeKeys
@@ -95,9 +96,11 @@ class ShowcaseTest {
         settle()
         shot("02-chat-actions")
         click(str(R.string.delete))
-        shot("03-delete-again")
-        click(str(R.string.tap_again_to_delete))
-        shot("04-notice")
+        shot("03-confirm-sheet")
+        // The sheet lies over the page of actions, which has a row of the same name.
+        rule.onAllNodesWithText(str(R.string.delete)).onLast().performClick()
+        settle()
+        shot("04-message-bar")
         assertTrue(!shown("Ben"))
         click(str(R.string.undo))
         assertTrue(shown("Ben"))
@@ -111,6 +114,9 @@ class ShowcaseTest {
         // The status line goes once it is tapped.
         click(str(R.string.status_offline))
         assertTrue(!exists(str(R.string.status_offline)))
+        // The message lies over the page bar until it is tapped.
+        click(str(R.string.connected))
+        assertTrue(!exists(str(R.string.connected)))
 
         // The archive is the last row of the last page.
         rule.onNodeWithContentDescription(str(com.serigalan.kompakt.kit.R.string.kit_page_next)).performTouchInput { longClick() }
@@ -156,38 +162,56 @@ class ShowcaseTest {
         shot("14-menu")
         click(str(R.string.section_controls))
         shot("15-controls")
+        // Without syncing, "only on Wi-Fi" cannot be used and is grey.
+        click(str(R.string.sync))
+        shot("15-controls-disabled")
+        click(str(R.string.sync))
         press(KeyEvent.KEYCODE_VOLUME_DOWN)
         shot("16-controls-page-2")
         back()
         click(str(R.string.section_buttons))
         shot("17-buttons")
+        press(KeyEvent.KEYCODE_VOLUME_DOWN)
+        shot("17-buttons-page-2")
         back()
         click(str(R.string.section_input))
         shot("18-input")
         back()
+        click(str(R.string.section_date))
+        shot("19-date")
+        click(str(R.string.ready))
+        click(str(R.string.section_time))
+        shot("20-time")
+        clickDescription(activity.getString(com.serigalan.kompakt.kit.R.string.kit_later, activity.getString(com.serigalan.kompakt.kit.R.string.kit_minute)))
+        rule.onNode(hasSetTextAction() and hasText("45")).assertExists()
+        click(str(R.string.ready))
         click(str(R.string.section_dialogs))
         click(str(R.string.show_info))
-        shot("19-info-sheet")
+        shot("21-info-sheet")
         clickDescription(str(R.string.close))
         assertEquals(false, exists(str(R.string.info_text)))
         back()
-        click(str(R.string.section_empty))
-        shot("20-empty")
-        back()
-        click(str(R.string.section_type))
-        shot("21-type")
-        back()
         press(KeyEvent.KEYCODE_VOLUME_DOWN)
         shot("22-menu-page-2")
+        click(str(R.string.section_empty))
+        shot("23-empty")
+        back()
+        click(str(R.string.section_type))
+        shot("24-type")
+        back()
         click(str(R.string.section_glyphs))
-        shot("23-glyphs")
+        shot("25-glyphs")
+        press(KeyEvent.KEYCODE_VOLUME_DOWN)
+        shot("25-glyphs-page-2")
+        press(KeyEvent.KEYCODE_VOLUME_DOWN)
+        shot("25-glyphs-page-3")
         back()
         click(str(R.string.section_settings))
-        shot("24-settings")
+        shot("26-settings")
         click("English")
         assertTrue(exists("Settings"))
-        shot("25-settings-english")
+        shot("27-settings-english")
         press(KeyEvent.KEYCODE_VOLUME_DOWN)
-        shot("26-settings-page-2")
+        shot("28-settings-page-2")
     }
 }

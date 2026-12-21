@@ -50,7 +50,7 @@ fun SearchPill(
 ) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(autoFocus) { if (autoFocus) focus.requestFocus() }
-    val style = KitType.Body.copy(lineHeight = 24.sp)
+    val style = KitType.LabelPlain.copy(fontSize = 20.sp, lineHeight = 24.sp)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -62,7 +62,7 @@ fun SearchPill(
         Icon(Glyphs.Search, contentDescription = null, tint = Ink, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(10.dp))
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-            if (value.isEmpty()) TextMMD(text = hint, style = style, maxLines = 1)
+            if (value.isEmpty()) TextMMD(text = hint, style = style.copy(color = Hint), maxLines = 1)
             BasicTextField(
                 value = value,
                 onValueChange = onValueChange,
@@ -78,13 +78,13 @@ fun SearchPill(
 }
 
 /**
- * A text field as in Sotto and MMD: the text in 20 sp over a 1 dp line that thickens to 2 dp
- * while the field is being edited, an optional bold [label] above (none for a search field) and
- * the [hint] in the empty field. Label, text and line start at the margin of the rows.
+ * A labelled text field for forms: the label in small black type, the text in 21 sp and a
+ * line below that thickens while the field is being edited. Label, text and line start at the
+ * same 16 dp margin as the rows of a list.
  */
 @Composable
 fun InputField(
-    label: String?,
+    label: String,
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -96,7 +96,7 @@ fun InputField(
 ) {
     var focused by remember { mutableStateOf(false) }
     Column(modifier.fillMaxWidth().pagedItem(before = 4.dp).padding(horizontal = 16.dp, vertical = 6.dp)) {
-        if (label != null) TextMMD(text = label, style = KitType.Heading)
+        TextMMD(text = label, style = KitType.LabelSmall.copy(fontWeight = FontWeight.Black))
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
@@ -110,11 +110,11 @@ fun InputField(
             decorationBox = { field ->
                 Column {
                     Box(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
-                        if (value.isEmpty() && hint != null) TextMMD(text = hint, style = KitType.Body)
+                        if (value.isEmpty() && hint != null) TextMMD(text = hint, style = KitType.Body.copy(color = Hint))
                         field()
                     }
-                    Box(Modifier.fillMaxWidth().height(2.dp), contentAlignment = Alignment.BottomStart) {
-                        Box(Modifier.fillMaxWidth().height(if (focused) 2.dp else 1.dp).background(Ink))
+                    Box(Modifier.fillMaxWidth().height(3.dp), contentAlignment = Alignment.BottomStart) {
+                        Box(Modifier.fillMaxWidth().height(if (focused) 3.dp else 1.dp).background(Ink))
                     }
                 }
             },

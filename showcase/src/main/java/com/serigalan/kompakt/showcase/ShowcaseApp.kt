@@ -18,6 +18,7 @@ import com.serigalan.kompakt.kit.Glyphs
 import com.serigalan.kompakt.kit.NavStack
 import com.serigalan.kompakt.kit.Overlays
 import com.serigalan.kompakt.kit.TabItem
+import java.time.LocalDate
 
 sealed interface Screen {
     data object Messages : Screen
@@ -44,6 +45,8 @@ enum class Section(@StringRes val title: Int) {
     CONTROLS(R.string.section_controls),
     BUTTONS(R.string.section_buttons),
     INPUT(R.string.section_input),
+    DATE(R.string.section_date),
+    TIME(R.string.section_time),
     DIALOGS(R.string.section_dialogs),
     EMPTY(R.string.section_empty),
     TYPE(R.string.section_type),
@@ -56,6 +59,8 @@ class Demo {
     /** Conversations of the list screen; null until they are read from the resources. */
     var conversations by mutableStateOf<List<Conversation>?>(null)
     var reminder by mutableIntStateOf(3)
+    var date by mutableStateOf<LocalDate>(LocalDate.now().plusDays(3))
+    var minute by mutableIntStateOf(9 * 60 + 30)
     var sync by mutableStateOf(true)
     var wifiOnly by mutableStateOf(false)
     var sounds by mutableStateOf(false)

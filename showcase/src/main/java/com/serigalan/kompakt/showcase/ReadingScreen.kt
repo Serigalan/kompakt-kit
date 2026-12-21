@@ -5,11 +5,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.sp
@@ -20,9 +19,9 @@ import com.serigalan.kompakt.kit.KitType
 import com.serigalan.kompakt.kit.LocalOverlays
 import com.serigalan.kompakt.kit.PageText
 import com.serigalan.kompakt.kit.PagedList
-import com.serigalan.kompakt.kit.rememberPagedState
 import com.serigalan.kompakt.kit.appendLink
 import com.serigalan.kompakt.kit.currentLocale
+import com.serigalan.kompakt.kit.rememberPagedState
 import com.serigalan.kompakt.kit.typeset
 
 private val CHAPTERS = listOf(
@@ -56,13 +55,13 @@ fun ReadingScreen(settings: Settings) {
     val (titleId, textId) = CHAPTERS[chapter]
     val lang = currentLocale().language
     val body = KitType.Body.copy(lineHeight = 29.sp).typeset(settings.justify, settings.hyphenate, lang)
-    val heading = KitType.Title.copy(fontSize = 23.sp, lineHeight = 27.sp)
+    val heading = KitType.TitleSmall
     val linkPrefix = stringResource(R.string.link_tapped)
 
     Column(Modifier.fillMaxSize()) {
         Header(
             title = stringResource(titleId),
-            label = stringResource(R.string.chapter_of, chapter + 1, CHAPTERS.size),
+            subtitle = stringResource(R.string.chapter_of, chapter + 1, CHAPTERS.size),
             left = if (chapter > 0) {
                 HeaderAction(Glyphs.Back, stringResource(R.string.chapter_previous), label = stringResource(R.string.chapter_short, chapter)) { chapter-- }
             } else null,

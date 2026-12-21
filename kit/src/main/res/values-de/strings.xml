@@ -4,4 +4,12 @@
     <string name="kit_page_next">Nächste Seite</string>
     <string name="kit_back">Zurück</string>
     <string name="kit_close">Schließen</string>
+    <string name="kit_month_previous">Vorheriger Monat</string>
+    <string name="kit_month_next">Nächster Monat</string>
+    <string name="kit_year_previous">Vorheriges Jahr</string>
+    <string name="kit_year_next">Nächstes Jahr</string>
+    <string name="kit_hour">Stunde</string>
+    <string name="kit_minute">Minuten</string>
+    <string name="kit_later">%1$s: später</string>
+    <string name="kit_earlier">%1$s: früher</string>
 </resources>

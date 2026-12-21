@@ -1,7 +1,9 @@
 package com.serigalan.kompakt.kit
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,14 +21,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -43,9 +44,10 @@ import com.mudita.mmd.components.switcher.SwitchMMD
 import com.mudita.mmd.components.text.TextMMD
 
 /*
- * The rows of Sotto, after Mudita's Messages: a bold 20 sp title, an optional 18 sp second line
- * in black (never grey), something at the end, and a dotted line below. A row beside the page
- * bar runs up to the bar.
+ * The rows: conversations and settings as in Sotto, switches and appointments as in Messages,
+ * the circles and boxes of choices as in the Calendar for the Kompakt. All have the same dotted
+ * line below, and black text; grey only when a row cannot be used. A row beside the page bar
+ * runs up to the bar.
  */
 
 /** Right margin of a row: none beside the page bar, 16 dp otherwise. */
@@ -53,14 +55,13 @@ import com.mudita.mmd.components.text.TextMMD
 private fun rowEnd(): Dp = if (LocalBesideBar.current) 0.dp else 16.dp
 
 /**
- * Entry of a list: content between the margins, at least [minHeight] high (56 dp, a finger, as
- * in Messages' settings), and the dotted line below. Inside [Paged] the row is one unit that is
+ * Entry of a list: content between the margins, at least [minHeight] high, and the dotted line below. Inside [Paged] the row is one unit that is
  * never split across pages.
  */
 @Composable
 fun ListRow(
     modifier: Modifier = Modifier,
-    minHeight: Dp = 56.dp,
+    minHeight: Dp = 64.dp,
     divider: Boolean = true,
     alignment: Alignment.Vertical = Alignment.CenterVertically,
     content: @Composable RowScope.() -> Unit,
@@ -76,18 +77,22 @@ fun ListRow(
     }
 }
 
-/** Title of a row with an optional second line, such as the current value. */
+/** The height of a settings row of one line, as in Sotto and Messages' settings. */
+private val SETTING = 56.dp
+
+/** Text of a row with an optional second line, such as the current value. */
 @Composable
-private fun RowScope.RowText(title: String, detail: String?, bold: Boolean = true) {
+private fun RowScope.RowText(title: String, detail: String?, style: TextStyle = KitType.Name, enabled: Boolean = true) {
+    val color = if (enabled) Ink else Faint
     Column(Modifier.weight(1f)) {
         TextMMD(
             text = title,
-            style = if (bold) KitType.Label else KitType.LabelPlain,
+            style = style.copy(color = color),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
         if (detail != null) {
-            TextMMD(text = detail, style = KitType.BodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            TextMMD(text = detail, style = KitType.BodySmall.copy(color = color), maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -95,7 +100,7 @@ private fun RowScope.RowText(title: String, detail: String?, bold: Boolean = tru
 /** A row that opens another page: a chevron at the end, and the current value as [detail]. */
 @Composable
 fun MenuRow(label: String, onClick: () -> Unit, detail: String? = null) {
-    ListRow(Modifier.clickable(interactionSource = null, indication = null, role = Role.Button, onClick = onClick)) {
+    ListRow(Modifier.clickable(interactionSource = null, indication = null, role = Role.Button, onClick = onClick), minHeight = SETTING) {
         RowText(label, detail)
         Spacer(Modifier.width(8.dp))
         Icon(Glyphs.RowNext, contentDescription = null, tint = Ink, modifier = Modifier.size(24.dp))
@@ -117,8 +122,9 @@ fun EntryRow(
 ) {
     ListRow(
         if (onClick != null) Modifier.clickable(interactionSource = null, indication = null, role = Role.Button, onClick = onClick) else Modifier,
+        minHeight = SETTING,
     ) {
-        RowText(title, detail, bold)
+        RowText(title, detail, if (bold) KitType.Name else KitType.LabelPlain)
         if (end != null) {
             Spacer(Modifier.width(8.dp))
             TextMMD(text = end, style = KitType.Caption, maxLines = 1)
@@ -127,21 +133,13 @@ fun EntryRow(
 }
 
 /**
- * Something to do, such as "Pin" or "Delete", on a page of actions rather than in a pop-up
- * (pop-ups leave ghosts on e-ink). With [confirm] the first tap only changes the label to it,
- * such as "Tap again to delete", and the second tap does it.
+ * Something to do, such as "Pin" or "Delete", on a page of actions rather than in a pop-up menu.
+ * What cannot be taken back is asked about with a [ConfirmSheet].
  */
 @Composable
-fun ActionRow(label: String, onClick: () -> Unit, confirm: String? = null, icon: ImageVector? = null) {
-    var armed by remember(label, confirm) { mutableStateOf(false) }
-    ListRow(
-        Modifier
-            .clickable(interactionSource = null, indication = null, role = Role.Button) {
-                if (confirm != null && !armed) armed = true else onClick()
-            }
-            .semantics { liveRegion = LiveRegionMode.Polite },
-    ) {
-        RowText(if (armed && confirm != null) confirm else label, null)
+fun ActionRow(label: String, onClick: () -> Unit, icon: ImageVector? = null) {
+    ListRow(Modifier.clickable(interactionSource = null, indication = null, role = Role.Button, onClick = onClick), minHeight = SETTING) {
+        RowText(label, null)
         if (icon != null) {
             Spacer(Modifier.width(8.dp))
             Icon(icon, contentDescription = null, tint = Ink, modifier = Modifier.size(24.dp))
@@ -168,33 +166,52 @@ fun SwitchRow(
             onValueChange = onChange,
         ),
     ) {
-        RowText(label, detail)
+        RowText(label, detail, KitType.LabelPlain, enabled)
         Spacer(Modifier.width(8.dp))
         SwitchMMD(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
 
-/** The tick of a chosen row. */
+/** Room for the circle or box of a choice; the text beside it starts 60 dp from the edge. */
 @Composable
-private fun Tick(shown: Boolean) {
-    Spacer(Modifier.width(8.dp))
-    Box(Modifier.size(26.dp)) {
-        if (shown) Icon(Glyphs.Check, contentDescription = null, tint = Ink, modifier = Modifier.size(26.dp))
+private fun Mark(content: @Composable () -> Unit) {
+    Box(Modifier.width(44.dp), contentAlignment = Alignment.CenterStart) { content() }
+}
+
+/** The circle of a choice: 26 dp with a 2.25 dp ring, and a 14 dp dot when chosen. */
+@Composable
+private fun RadioMark(selected: Boolean) {
+    Canvas(Modifier.size(26.dp)) {
+        val ring = 2.25.dp.toPx()
+        drawCircle(Ink, radius = (size.minDimension - ring) / 2, style = Stroke(ring))
+        if (selected) drawCircle(Ink, radius = 7.dp.toPx())
     }
 }
 
-/** One choice of several, as in Sotto: the chosen one is bold and carries a tick. */
+/** The box of a choice: 19.5 dp, black with a white tick when picked. */
+@Composable
+private fun CheckMark(checked: Boolean) {
+    val shape = RoundedCornerShape(2.dp)
+    Box(Modifier.size(19.5.dp).then(if (checked) Modifier.background(Ink, shape) else Modifier.border(1.5.dp, Ink, shape))) {
+        if (checked) Icon(Glyphs.Check, contentDescription = null, tint = Paper, modifier = Modifier.fillMaxSize().padding(1.dp))
+    }
+}
+
+/**
+ * One choice of several, as in the Calendar: a circle on the left, filled for the chosen one,
+ * whose label is also bold. With a [detail] line every label is bold.
+ */
 @Composable
 fun ChoiceRow(label: String, selected: Boolean, onSelect: () -> Unit, detail: String? = null) {
     ListRow(
         Modifier.selectable(selected = selected, role = Role.RadioButton, interactionSource = null, indication = null, onClick = onSelect),
     ) {
-        RowText(label, detail, bold = selected)
-        Tick(selected)
+        Mark { RadioMark(selected) }
+        RowText(label, detail, if (selected || detail != null) KitType.Label else KitType.LabelPlain)
     }
 }
 
-/** One of several things that can be picked together; like [ChoiceRow], each picked one is bold with a tick. */
+/** One of several things that can be picked together: a box on the left, black with a tick when picked, and the label bold. */
 @Composable
 fun CheckRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit, detail: String? = null) {
     ListRow(
@@ -206,8 +223,8 @@ fun CheckRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit, detai
             onValueChange = onChange,
         ),
     ) {
-        RowText(label, detail, bold = checked)
-        Tick(checked)
+        Mark { CheckMark(checked) }
+        RowText(label, detail, if (checked || detail != null) KitType.Label else KitType.LabelPlain)
     }
 }
 
@@ -264,7 +281,7 @@ fun ConversationRow(
             verticalArrangement = Arrangement.Center,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TextMMD(text = title, modifier = Modifier.weight(1f), style = KitType.Label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                TextMMD(text = title, modifier = Modifier.weight(1f), style = KitType.Name, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.width(8.dp))
                 // Unread is a solid dot and a bold line, never a colour.
                 if (unread) Box(Modifier.padding(end = 6.dp).size(10.dp).background(Ink, CircleShape))
@@ -298,7 +315,7 @@ fun FolderRow(title: String, count: String, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                TextMMD(text = title, style = KitType.Label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                TextMMD(text = title, style = KitType.Name, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 TextMMD(text = count, style = KitType.BodySmall, maxLines = 1)
             }
             Icon(Glyphs.RowNext, contentDescription = null, tint = Ink, modifier = Modifier.size(24.dp))
@@ -352,7 +369,7 @@ fun RemovableRow(title: String, detail: String?, removeDescription: String, onOp
     }
 }
 
-/** Entry of an agenda: the time in a 64 dp column, then title and place. */
+/** Entry of an agenda, as in Messages' style: the time in a 64 dp column, then the title in black type and the place. */
 @Composable
 fun TimeRow(time: String, title: String, detail: String? = null, onClick: (() -> Unit)? = null) {
     ListRow(
@@ -361,14 +378,14 @@ fun TimeRow(time: String, title: String, detail: String? = null, onClick: (() ->
     ) {
         TextMMD(
             text = time,
-            modifier = Modifier.width(64.dp).padding(top = 2.dp, end = 8.dp),
+            modifier = Modifier.width(64.dp).padding(top = 3.dp, end = 8.dp),
             style = KitType.BodySmall,
             maxLines = 2,
         )
         Column(Modifier.weight(1f)) {
             TextMMD(text = title, style = KitType.Label, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (detail != null) {
-                TextMMD(text = detail, style = KitType.BodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                TextMMD(text = detail, modifier = Modifier.padding(top = 2.dp), style = KitType.BodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

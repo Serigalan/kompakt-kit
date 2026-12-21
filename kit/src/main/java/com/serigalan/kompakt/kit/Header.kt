@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,7 +36,6 @@ class HeaderAction(
     val label: String? = null,
     /** Text before the icon, for forward buttons: "C3 →". */
     val labelFirst: Boolean = false,
-    /** An outlined button that is not available is drawn dotted; leave other actions out instead. */
     val enabled: Boolean = true,
     val style: Style = if (label != null) Style.OUTLINED else Style.ICON,
     val onClick: () -> Unit,
@@ -49,7 +47,7 @@ class HeaderAction(
         /** A small outlined button, for steps such as chapters. */
         OUTLINED,
 
-        /** The filled black square of "new message": the one main action of a screen. */
+        /** The main action of a screen: a black square with an icon ("new message"), or a filled button with a word ("Save"). */
         FILLED,
     }
 }
@@ -59,31 +57,31 @@ class HeaderAction(
 fun backAction(onBack: () -> Unit): HeaderAction = HeaderAction(Glyphs.Back, stringResource(R.string.kit_back), onClick = onBack)
 
 /**
- * Top bar as in Sotto (after Messages): 64 dp high, an optional action on the left, the title in
- * 24 sp bold with an optional small [label] above it (as "SMS" above a name in Messages),
- * actions on the right and a 3 dp line below.
+ * Top bar as in Messages: 67 dp high, an optional action on the left, the title (25 sp black)
+ * with an optional small [subtitle] below, actions on the right and a 3 dp line below.
  */
 @Composable
 fun Header(
     title: String,
-    label: String? = null,
+    subtitle: String? = null,
     left: HeaderAction? = null,
     actions: List<HeaderAction> = emptyList(),
     onTitle: (() -> Unit)? = null,
 ) {
     Column(Modifier.fillMaxWidth().background(Paper)) {
         Row(
-            modifier = Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp),
+            modifier = Modifier.fillMaxWidth().height(67.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             when (left?.style) {
-                null -> Spacer(Modifier.width(12.dp))
+                null -> Spacer(Modifier.width(16.dp))
                 HeaderAction.Style.ICON -> {
+                    Spacer(Modifier.width(6.dp))
                     HeaderButton(left)
-                    Spacer(Modifier.width(4.dp))
+                    Spacer(Modifier.width(6.dp))
                 }
                 else -> {
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(12.dp))
                     HeaderButton(left)
                     Spacer(Modifier.width(10.dp))
                 }
@@ -99,9 +97,6 @@ fun Header(
                     ),
                 verticalArrangement = Arrangement.Center,
             ) {
-                if (label != null) {
-                    TextMMD(text = label, style = KitType.Caption.copy(lineHeight = 19.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
                 TextMMD(
                     text = title,
                     modifier = Modifier.semantics { heading() },
@@ -109,13 +104,40 @@ fun Header(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (subtitle != null) {
+                    TextMMD(text = subtitle, style = KitType.Caption.copy(lineHeight = 18.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
             actions.forEachIndexed { i, action ->
-                if (action.style == HeaderAction.Style.OUTLINED) Spacer(Modifier.width(8.dp))
+                // Icons bring their own room for the finger; buttons with a word need it added.
+                val word = action.label != null
+                if (word) Spacer(Modifier.width(8.dp))
                 HeaderButton(action)
-                if (i == actions.lastIndex && action.style == HeaderAction.Style.OUTLINED) Spacer(Modifier.width(8.dp))
+                if (i == actions.lastIndex) Spacer(Modifier.width(if (word) 16.dp else 6.dp))
             }
-            if (actions.isEmpty()) Spacer(Modifier.width(12.dp))
+            if (actions.isEmpty()) Spacer(Modifier.width(16.dp))
+        }
+        Rule()
+    }
+}
+
+/** The top of a search page, as in Messages: back, and the search field in place of the title. */
+@Composable
+fun SearchHeader(
+    value: String,
+    onValueChange: (String) -> Unit,
+    hint: String,
+    onBack: () -> Unit,
+    autoFocus: Boolean = false,
+    onSearch: (() -> Unit)? = null,
+) {
+    Column(Modifier.fillMaxWidth().background(Paper)) {
+        Row(Modifier.fillMaxWidth().height(67.dp), verticalAlignment = Alignment.CenterVertically) {
+            Spacer(Modifier.width(6.dp))
+            GlyphButton(Glyphs.Back, stringResource(R.string.kit_back), onBack, outlined = false)
+            Spacer(Modifier.width(6.dp))
+            SearchPill(value, onValueChange, hint, Modifier.weight(1f), autoFocus, onSearch)
+            Spacer(Modifier.width(12.dp))
         }
         Rule()
     }
@@ -137,7 +159,9 @@ private fun HeaderButton(action: HeaderAction) {
                 .semantics { contentDescription = action.description },
             contentAlignment = Alignment.Center,
         ) {
-            if (action.icon != null) Icon(action.icon, contentDescription = null, tint = Ink, modifier = Modifier.size(30.dp))
+            if (action.icon != null) {
+                Icon(action.icon, contentDescription = null, tint = if (action.enabled) Ink else Faint, modifier = Modifier.size(30.dp))
+            }
         }
         HeaderAction.Style.FILLED -> {
             if (action.label == null && action.icon != null) {
@@ -154,7 +178,7 @@ private fun HeaderButton(action: HeaderAction) {
                         .semantics { contentDescription = action.description },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Box(Modifier.size(42.dp).background(Ink, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(42.dp).background(if (action.enabled) Ink else Faint, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
                         Icon(action.icon, contentDescription = null, tint = Paper, modifier = Modifier.size(26.dp))
                     }
                 }
@@ -171,7 +195,11 @@ private fun HeaderButton(action: HeaderAction) {
 private fun StepButton(action: HeaderAction, filled: Boolean) {
     val content = @Composable {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            val color = if (filled && action.enabled) Paper else Ink
+            val color = when {
+                filled -> Paper
+                action.enabled -> Ink
+                else -> Faint
+            }
             val glyph = @Composable {
                 if (action.icon != null) Icon(action.icon, contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
             }

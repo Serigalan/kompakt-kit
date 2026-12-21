@@ -8,6 +8,9 @@
     <string name="section_controls">Auswahl</string>
     <string name="section_buttons">Knöpfe</string>
     <string name="section_input">Eingabe</string>
+    <string name="section_date">Datum</string>
+    <string name="section_time">Uhrzeit</string>
+    <string name="ready">Fertig</string>
     <string name="section_dialogs">Dialoge</string>
     <string name="section_empty">Leere Liste</string>
     <string name="section_type">Schrift</string>
@@ -21,9 +24,10 @@
     <string name="new_message">Neue Nachricht</string>
     <string name="demo_only">Nur zur Vorführung.</string>
     <string name="opened">Geöffnet: %1$s</string>
-    <string name="restore">Beispiele laden</string>
-    <string name="empty_title">Keine Nachrichten</string>
-    <string name="empty_text">Hier erscheinen deine Unterhaltungen.</string>
+    <string name="empty_text">Noch keine Unterhaltungen. Tippe auf +, um die Beispiele zu laden.</string>
+    <string name="archive_empty">Das Archiv ist leer.</string>
+    <string name="delete_title">Unterhaltung löschen?</string>
+    <string name="delete_text">Alle Nachrichten mit %1$s werden gelöscht.</string>
     <string name="search">Suchen</string>
     <string name="search_chats">Chats</string>
     <string name="search_messages">Nachrichten</string>
@@ -36,7 +40,6 @@
     <string name="unpin">Nicht mehr anheften</string>
     <string name="archive">Archivieren</string>
     <string name="unarchive">Aus dem Archiv holen</string>
-    <string name="tap_again_to_delete">Zum Löschen erneut tippen</string>
     <string name="deleted_one">%1$s gelöscht.</string>
     <string name="archived_one">%1$s archiviert.</string>
     <string name="unarchived_one">%1$s ist wieder in der Liste.</string>
@@ -56,7 +59,7 @@
     <string name="chapter2_title">Blocksatz</string>
     <string name="chapter2_text">Blocksatz lässt eine Seite ruhig wirken, weil beide Ränder gerade sind. Damit die Wortabstände dabei nicht zu groß werden, trennt die Bibliothek lange Wörter nach den Regeln der jeweiligen Sprache. Gerade im Deutschen mit Zusammensetzungen wie Donaudampfschifffahrtsgesellschaft oder Rechtschreibreformkommission macht das einen großen Unterschied.\n\nLinks im Text sind gestrichelt unterstrichen, so wie im [Kompendium]. Ein Tippen auf einen Link meldet hier nur, welcher es war.\n\n# Eine Seite, ein Gedanke\n\nAuf einem kleinen Bildschirm hilft es, wenn jede Seite für sich steht. Die Seitenleiste rechts zeigt, wie weit man ist, und verschwindet, wenn alles auf eine Seite passt.</string>
     <string name="chapter3_title">Schwarz auf Weiß</string>
-    <string name="chapter3_text">Mudita Mindful Design setzt auf wenige, klare Formen: schwarze Linien auf weißem Grund, gestrichelte Trennlinien zwischen den Einträgen einer Liste und eine kräftige Linie unter der Kopfzeile. Farben gibt es nicht, Grau nur für Hinweise.\n\nKnöpfe sind entweder schwarz gefüllt, für die wichtigste Handlung, oder schwarz umrandet. Die Schrift ist Lato, normal für Fließtext und sehr fett für Titel und Beschriftungen.\n\nDiese App zeigt alle Bausteine der Bibliothek. Sie sind für das [Mudita Kompakt] gedacht, aber nicht von Mudita.</string>
+    <string name="chapter3_text">Mudita Mindful Design setzt auf wenige, klare Formen: schwarze Linien auf weißem Grund, gepunktete Trennlinien zwischen den Einträgen einer Liste und eine kräftige Linie unter der Kopfzeile. Farben gibt es nicht, Grau nur für Hinweise und für das, was gerade nicht geht.\n\nKnöpfe sind entweder schwarz gefüllt, für die wichtigste Handlung, oder schwarz umrandet. Die Schrift ist Lato, normal für Fließtext und sehr fett für Titel und Beschriftungen.\n\nDiese App zeigt alle Bausteine der Bibliothek. Sie sind für das [Mudita Kompakt] gedacht, aber nicht von Mudita.</string>
 
     <string name="month_previous">Vorheriger Monat</string>
     <string name="month_next">Nächster Monat</string>

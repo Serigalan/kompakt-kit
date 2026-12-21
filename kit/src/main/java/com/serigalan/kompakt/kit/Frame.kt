@@ -1,7 +1,5 @@
 package com.serigalan.kompakt.kit
 
-import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.padding
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -45,7 +43,7 @@ fun AppFrame(
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f)) {
                     content()
-                    Notice(overlays, Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp))
+                    MessageBar(overlays, Modifier.align(Alignment.BottomCenter))
                 }
                 if (showTabs && tabs.isNotEmpty() && !WindowInsets.isImeVisible) MainTabs(tabs, selected, onSelect)
             }

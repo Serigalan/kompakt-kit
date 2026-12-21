@@ -4,32 +4,33 @@ import android.content.Context
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.mudita.mmd.components.text.TextMMD
 import com.serigalan.kompakt.kit.ActionRow
+import com.serigalan.kompakt.kit.ConfirmSheet
 import com.serigalan.kompakt.kit.ConversationRow
 import com.serigalan.kompakt.kit.EmptyState
-import com.serigalan.kompakt.kit.EntryRow
 import com.serigalan.kompakt.kit.FolderRow
 import com.serigalan.kompakt.kit.Glyphs
 import com.serigalan.kompakt.kit.Header
 import com.serigalan.kompakt.kit.HeaderAction
-import com.serigalan.kompakt.kit.InputField
 import com.serigalan.kompakt.kit.KitType
 import com.serigalan.kompakt.kit.LocalOverlays
 import com.serigalan.kompakt.kit.NavStack
 import com.serigalan.kompakt.kit.PagedList
 import com.serigalan.kompakt.kit.PagedRows
+import com.serigalan.kompakt.kit.SearchHeader
 import com.serigalan.kompakt.kit.SectionHeading
 import com.serigalan.kompakt.kit.StatusLine
 import com.serigalan.kompakt.kit.backAction
+import com.serigalan.kompakt.kit.pagedItem
 import com.serigalan.kompakt.kit.rememberPagedState
 
 data class Conversation(
@@ -86,19 +87,16 @@ fun ChatsScreen(nav: NavStack<Screen>, demo: Demo, archive: Boolean = false) {
                 title = stringResource(R.string.tab_messages),
                 actions = listOf(
                     HeaderAction(Glyphs.Search, stringResource(R.string.search)) { nav.open(Screen.Search) },
-                    HeaderAction(Glyphs.Add, stringResource(R.string.new_message), style = HeaderAction.Style.FILLED) { overlays.tell(demoOnly) },
+                    HeaderAction(Glyphs.Add, stringResource(R.string.new_message), style = HeaderAction.Style.FILLED) {
+                        // With every conversation deleted, the plus brings the examples back.
+                        if (all.isEmpty()) demo.conversations = null else overlays.tell(demoOnly)
+                    },
                 ),
             )
         }
         Box(Modifier.weight(1f)) {
             if (list.isEmpty() && archived == 0) {
-                EmptyState(
-                    title = stringResource(R.string.empty_title),
-                    icon = Glyphs.Message,
-                    text = stringResource(R.string.empty_text),
-                    action = stringResource(R.string.restore),
-                    onAction = { demo.conversations = null },
-                )
+                EmptyState(stringResource(if (archive) R.string.archive_empty else R.string.empty_text))
             } else {
                 val rows = list.size + if (archived > 0) 1 else 0
                 PagedRows(rows, key = { list.getOrNull(it)?.id ?: "archive" }) { i ->
@@ -142,6 +140,10 @@ fun ChatActionsScreen(nav: NavStack<Screen>, demo: Demo, id: Int) {
         return
     }
     val undo = stringResource(R.string.undo)
+    val delete = stringResource(R.string.delete)
+    val deleteTitle = stringResource(R.string.delete_title)
+    val deleteText = stringResource(R.string.delete_text, chat.name)
+    val cancel = stringResource(R.string.cancel)
     Column(Modifier.fillMaxSize()) {
         Header(title = chat.name, left = backAction { nav.back() })
         PagedList(rememberPagedState(), inset = false) {
@@ -160,17 +162,29 @@ fun ChatActionsScreen(nav: NavStack<Screen>, demo: Demo, id: Int) {
                 nav.back()
                 overlays.tell(context.getString(if (chat.archived) R.string.unarchived_one else R.string.archived_one, chat.name))
             })
-            ActionRow(stringResource(R.string.delete), confirm = stringResource(R.string.tap_again_to_delete), onClick = {
-                val before = demo.conversations
-                demo.conversations = before?.filter { it.id != id }
-                nav.back()
-                overlays.tell(context.getString(R.string.deleted_one, chat.name), undo) { demo.conversations = before }
+            ActionRow(delete, onClick = {
+                overlays.show {
+                    ConfirmSheet(
+                        title = deleteTitle,
+                        text = deleteText,
+                        confirm = delete,
+                        onConfirm = {
+                            overlays.dismiss()
+                            val before = demo.conversations
+                            demo.conversations = before?.filter { it.id != id }
+                            nav.back()
+                            overlays.tell(context.getString(R.string.deleted_one, chat.name), undo) { demo.conversations = before }
+                        },
+                        dismiss = cancel,
+                        onDismiss = { overlays.dismiss() },
+                    )
+                }
             })
         }
     }
 }
 
-/** Search over names and messages, as in Sotto: a field under the header and the hits in groups. */
+/** Search over names and messages, as in Messages: the field in the header and the hits in groups. */
 @Composable
 fun SearchScreen(nav: NavStack<Screen>, demo: Demo) {
     val overlays = LocalOverlays.current
@@ -178,8 +192,7 @@ fun SearchScreen(nav: NavStack<Screen>, demo: Demo) {
     val all = demo.chats(context)
     val search = stringResource(R.string.search)
     Column(Modifier.fillMaxSize()) {
-        Header(title = search, left = backAction { nav.back() })
-        InputField(label = null, value = demo.query, onValueChange = { demo.query = it }, hint = search, imeAction = ImeAction.Search)
+        SearchHeader(demo.query, { demo.query = it }, hint = search, onBack = { nav.back() })
         val query = demo.query.trim()
         if (query.isEmpty()) return@Column
         val names = all.filter { it.name.contains(query, ignoreCase = true) }
@@ -192,12 +205,20 @@ fun SearchScreen(nav: NavStack<Screen>, demo: Demo) {
         PagedList(rememberPagedState(query), inset = false) {
             if (names.isNotEmpty()) {
                 SectionHeading(stringResource(R.string.search_chats))
-                names.forEach { chat -> EntryRow(chat.name, chat.text, onClick = { open(chat) }) }
+                names.forEach { chat -> Hit(chat) { open(chat) } }
             }
             if (texts.isNotEmpty()) {
                 SectionHeading(stringResource(R.string.search_messages))
-                texts.forEach { chat -> EntryRow(chat.name, chat.text, end = chat.time, onClick = { open(chat) }) }
+                texts.forEach { chat -> Hit(chat) { open(chat) } }
             }
         }
+    }
+}
+
+/** A hit looks like the conversation it leads to. */
+@Composable
+private fun Hit(chat: Conversation, onClick: () -> Unit) {
+    Box(Modifier.pagedItem(before = 0.dp).height(72.dp)) {
+        ConversationRow(chat.name, chat.text, chat.time, onClick, unread = chat.unread)
     }
 }

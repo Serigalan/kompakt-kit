@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Dotted line below the entries of a list, as Messages and Sotto draw it: 1 dp high, dots of 2 px
+ * Dotted line below the entries of a list, the same in every list: 1 dp high, dots of 2 px
  * with gaps of 3 px. Lists inset it by 16 dp on the left, and on the right too unless the page
  * bar follows.
  */
