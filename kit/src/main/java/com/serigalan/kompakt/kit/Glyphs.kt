@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.vector.PathBuilder
 import androidx.compose.ui.graphics.vector.PathData
 import androidx.compose.ui.unit.dp
 
-/** Line icons drawn for black and white: no fills, 2 px strokes on a 24 px grid. */
+/** Line icons drawn for black and white, as in Sotto: no fills, round 1.8 px strokes on a 24 px grid. */
 object Glyphs {
     val Home = glyph {
         moveTo(3.5f, 11.5f); lineTo(12f, 4f); lineTo(20.5f, 11.5f)
@@ -47,8 +47,8 @@ object Glyphs {
     }
 
     /** Thin chevron at the end of a list row that opens a page. */
-    val RowNext = glyph(strokeWidth = 1.5f) {
-        moveTo(10f, 5f); lineTo(16f, 11.75f); lineTo(10f, 18.5f)
+    val RowNext = glyph {
+        moveTo(9f, 5f); lineTo(16f, 12f); lineTo(9f, 19f)
     }
     val Collapse = glyph {
         moveTo(5f, 15f); lineTo(12f, 8f); lineTo(19f, 15f)
@@ -168,7 +168,7 @@ object Glyphs {
         )
     }
 
-    private fun glyph(strokeWidth: Float = 2f, build: PathBuilder.() -> Unit): ImageVector =
+    private fun glyph(strokeWidth: Float = 1.8f, build: PathBuilder.() -> Unit): ImageVector =
         ImageVector.Builder(
             defaultWidth = 24.dp,
             defaultHeight = 24.dp,

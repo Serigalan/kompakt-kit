@@ -1,5 +1,7 @@
 package com.serigalan.kompakt.kit
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -153,39 +155,42 @@ fun InfoSheet(title: String, text: String?, onClose: () -> Unit, icon: ImageVect
     }
 }
 
-/** The message of [Overlays.tell]: white on black above the tab bar, gone after 4 seconds. */
+/**
+ * A short word that something happened, as in Sotto: one bordered box low on the screen,
+ * without shadow or animation, so the display draws it and takes it away cleanly. It goes after
+ * a moment (longer when it offers an action such as "Undo") or with a tap.
+ */
 @Composable
-internal fun MessageBar(overlays: Overlays) {
+internal fun Notice(overlays: Overlays, modifier: Modifier = Modifier) {
     val message = overlays.message ?: return
     LaunchedEffect(message.serial) {
-        delay(4_000)
+        delay(if (message.action != null) 4_000 else 2_500)
         if (overlays.message === message) overlays.message = null
     }
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .background(Ink)
+    val shape = RoundedCornerShape(12.dp)
+    Column(
+        modifier
+            .padding(horizontal = 24.dp)
+            .background(Paper, shape)
+            .border(2.dp, Ink, shape)
+            .clickable(interactionSource = null, indication = null) { if (overlays.message === message) overlays.message = null }
             .semantics { liveRegion = LiveRegionMode.Polite }
-            .padding(start = 16.dp, end = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        TextMMD(
-            text = message.text,
-            modifier = Modifier.weight(1f).padding(vertical = 16.dp),
-            style = KitType.BodySmall.copy(color = Paper),
-        )
+        TextMMD(text = message.text, style = KitType.Label, textAlign = TextAlign.Center)
         val action = message.action
         if (action != null) {
-            Spacer(Modifier.width(8.dp))
             TextMMD(
                 text = action,
                 modifier = Modifier
+                    .padding(top = 4.dp)
                     .clickable(role = Role.Button, interactionSource = null, indication = null) {
                         overlays.message = null
                         message.onAction?.invoke()
                     }
-                    .padding(horizontal = 8.dp, vertical = 16.dp),
-                style = KitType.BodySmall.copy(color = Paper, fontWeight = FontWeight.Black, textDecoration = TextDecoration.Underline),
+                    .padding(vertical = 6.dp, horizontal = 12.dp),
+                style = KitType.Label.copy(textDecoration = TextDecoration.Underline),
             )
         }
     }

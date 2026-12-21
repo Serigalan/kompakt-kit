@@ -37,7 +37,7 @@ fun EmptyState(
         TextMMD(
             text = title,
             modifier = Modifier.padding(top = if (icon != null) 40.dp else 0.dp),
-            style = KitType.TitleSmall,
+            style = KitType.Title,
             textAlign = TextAlign.Center,
         )
         if (text != null) {

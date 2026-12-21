@@ -175,5 +175,5 @@ private fun DrawScope.dashedUnderlines(positions: LinePositions, links: List<Int
 /** A plain message line inside a paged list (loading, empty, error). */
 @Composable
 fun Note(text: String, modifier: Modifier = Modifier) {
-    PageText(AnnotatedString(text), KitType.BodySmall.copy(color = Faint), modifier)
+    PageText(AnnotatedString(text), KitType.BodySmall, modifier)
 }

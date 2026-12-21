@@ -1,5 +1,6 @@
 package com.serigalan.kompakt.showcase
 
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -27,7 +28,6 @@ import com.serigalan.kompakt.kit.ButtonSize
 import com.serigalan.kompakt.kit.CheckRow
 import com.serigalan.kompakt.kit.ConfirmSheet
 import com.serigalan.kompakt.kit.EmptyState
-import com.serigalan.kompakt.kit.Faint
 import com.serigalan.kompakt.kit.GlyphButton
 import com.serigalan.kompakt.kit.Glyphs
 import com.serigalan.kompakt.kit.Header
@@ -42,7 +42,8 @@ import com.serigalan.kompakt.kit.PageText
 import com.serigalan.kompakt.kit.PagedList
 import com.serigalan.kompakt.kit.rememberPagedState
 import com.serigalan.kompakt.kit.PrimaryButton
-import com.serigalan.kompakt.kit.RadioRow
+import com.serigalan.kompakt.kit.ChoiceRow
+import com.serigalan.kompakt.kit.EntryRow
 import com.serigalan.kompakt.kit.SearchPill
 import com.serigalan.kompakt.kit.SecondaryButton
 import com.serigalan.kompakt.kit.SectionHeading
@@ -95,10 +96,10 @@ private fun Controls(nav: NavStack<Screen>, demo: Demo) {
     SwitchRow(stringResource(R.string.wifi_only), demo.wifiOnly, onChange = { demo.wifiOnly = it }, enabled = demo.sync)
     SwitchRow(stringResource(R.string.sounds), demo.sounds, onChange = { demo.sounds = it })
     val reminders = stringArrayResource(R.array.reminders)
-    MenuRow(stringResource(R.string.reminder), onClick = { nav.open(Screen.Reminder) }, value = reminders[demo.reminder])
+    MenuRow(stringResource(R.string.reminder), onClick = { nav.open(Screen.Reminder) }, detail = reminders[demo.reminder])
     SectionHeading(stringResource(R.string.view))
     stringArrayResource(R.array.views).forEachIndexed { i, label ->
-        RadioRow(label, demo.view == i, onSelect = { demo.view = i })
+        ChoiceRow(label, demo.view == i, onSelect = { demo.view = i })
     }
     SectionHeading(stringResource(R.string.notify))
     stringArrayResource(R.array.notify).forEachIndexed { i, label ->
@@ -113,7 +114,7 @@ fun ReminderScreen(nav: NavStack<Screen>, demo: Demo) {
         val state = rememberPagedState()
         PagedList(state, inset = false) {
             stringArrayResource(R.array.reminders).forEachIndexed { i, label ->
-                RadioRow(label, demo.reminder == i, onSelect = {
+                ChoiceRow(label, demo.reminder == i, onSelect = {
                     demo.reminder = i
                     nav.back()
                 })
@@ -122,12 +123,12 @@ fun ReminderScreen(nav: NavStack<Screen>, demo: Demo) {
     }
 }
 
-/** One paged block of a showcase page, with a grey caption above. */
+/** One paged block of a showcase page, with a caption above. */
 @Composable
 private fun Item(caption: String?, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.pagedItem().fillMaxWidth()) {
         if (caption != null) {
-            TextMMD(text = caption, modifier = Modifier.padding(bottom = 8.dp), style = KitType.LabelSmall.copy(color = Faint))
+            TextMMD(text = caption, modifier = Modifier.padding(bottom = 8.dp), style = KitType.BodySmall)
         }
         content()
     }
@@ -240,17 +241,13 @@ private fun Dialogs() {
 @Composable
 private fun TypeScale() {
     val styles: List<Pair<String, TextStyle>> = listOf(
-        "Headline 36" to KitType.Headline,
-        "TitleLarge 31" to KitType.TitleLarge,
-        "Title 25" to KitType.Title,
-        "TitleSmall 23" to KitType.TitleSmall,
-        "BodyLarge 23" to KitType.BodyLarge,
-        "Body 21" to KitType.Body,
+        "Headline 28" to KitType.Headline,
+        "Title 24" to KitType.Title,
+        "Label 20" to KitType.Label,
+        "LabelPlain 20" to KitType.LabelPlain,
+        "Body 20" to KitType.Body,
+        "Heading 18" to KitType.Heading,
         "BodySmall 18" to KitType.BodySmall,
-        "LabelLarge 23" to KitType.LabelLarge,
-        "Label 21" to KitType.Label,
-        "LabelPlain 21" to KitType.LabelPlain,
-        "LabelSmall 18" to KitType.LabelSmall,
         "Caption 15" to KitType.Caption,
     )
     styles.forEach { (name, style) -> PageText(AnnotatedString(name), style) }
@@ -262,7 +259,7 @@ private fun GlyphTable() {
         Row(Modifier.pagedItem().fillMaxWidth()) {
             row.forEach { (name, icon) ->
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(icon, contentDescription = name, tint = Ink, modifier = Modifier.size(28.dp))
+                    Icon(icon, contentDescription = name, tint = Ink, modifier = Modifier.size(30.dp))
                     TextMMD(text = name, modifier = Modifier.padding(top = 4.dp), style = KitType.Caption, textAlign = TextAlign.Center, maxLines = 1)
                 }
             }
@@ -277,9 +274,9 @@ private fun SettingsRows(settings: Settings) {
     SwitchRow(stringResource(R.string.justify), settings.justify, onChange = { settings.justify = it })
     SwitchRow(stringResource(R.string.hyphenate), settings.hyphenate, onChange = { settings.hyphenate = it })
     SectionHeading(stringResource(R.string.language))
-    RadioRow(stringResource(R.string.language_system), settings.lang == null, onSelect = { settings.lang = null })
-    RadioRow("English", settings.lang == "en", onSelect = { settings.lang = "en" })
-    RadioRow("Deutsch", settings.lang == "de", onSelect = { settings.lang = "de" })
+    ChoiceRow(stringResource(R.string.language_system), settings.lang == null, onSelect = { settings.lang = null })
+    ChoiceRow("English", settings.lang == "en", onSelect = { settings.lang = "en" })
+    ChoiceRow("Deutsch", settings.lang == "de", onSelect = { settings.lang = "de" })
     SectionHeading(stringResource(R.string.volume_keys))
     val modes = listOf(
         VolumeKeys.DOWN_FORWARD to R.string.volume_down_forward,
@@ -287,6 +284,11 @@ private fun SettingsRows(settings: Settings) {
         VolumeKeys.OFF to R.string.volume_off,
     )
     modes.forEach { (mode, label) ->
-        RadioRow(stringResource(label), settings.volume == mode, onSelect = { settings.volume = mode })
+        ChoiceRow(stringResource(label), settings.volume == mode, onSelect = { settings.volume = mode })
     }
+    SectionHeading(stringResource(R.string.about))
+    val context = LocalContext.current
+    val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "" }
+    EntryRow(stringResource(R.string.version), version)
+    EntryRow(stringResource(R.string.license), "Apache 2.0")
 }

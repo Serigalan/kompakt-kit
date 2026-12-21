@@ -26,6 +26,9 @@ sealed interface Screen {
     data object Menu : Screen
     data class Page(val section: Section) : Screen
     data object Reminder : Screen
+    data object Search : Screen
+    data object Archive : Screen
+    data class ChatActions(val id: Int) : Screen
 }
 
 /** The places of the bottom tab bar. */
@@ -62,6 +65,8 @@ class Demo {
     var phone by mutableStateOf("")
     var note by mutableStateOf("")
     var query by mutableStateOf("")
+    /** The status line under the conversation list, until it is tapped. */
+    var offline by mutableStateOf(true)
 }
 
 @Composable
@@ -84,7 +89,10 @@ fun ShowcaseApp(nav: NavStack<Screen>, settings: Settings, onScreen: (Screen) ->
         // Every screen keeps its page and choices while another one is shown.
         screens.SaveableStateProvider(top.toString()) {
             when (top) {
-                Screen.Messages -> MessagesScreen(demo)
+                Screen.Messages -> ChatsScreen(nav, demo)
+                Screen.Archive -> ChatsScreen(nav, demo, archive = true)
+                Screen.Search -> SearchScreen(nav, demo)
+                is Screen.ChatActions -> ChatActionsScreen(nav, demo, top.id)
                 Screen.Reading -> ReadingScreen(settings)
                 Screen.Calendar -> CalendarScreen()
                 Screen.Menu -> MenuScreen(nav)

@@ -1,7 +1,6 @@
 package com.serigalan.kompakt.kit
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +18,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -36,10 +41,34 @@ enum class ButtonSize(val height: Dp, val radius: Dp, val padding: Dp, val gap: 
     MEDIUM(48.dp, 12.dp, 18.dp, 8.dp),
     SMALL(36.dp, 8.dp, 10.dp, 6.dp);
 
-    val text: TextStyle get() = if (this == LARGE) KitType.LabelLarge else KitType.Label
+    /** Regular weight, as Sotto's buttons have it. */
+    val text: TextStyle get() = if (this == SMALL) KitType.BodySmall else KitType.Body
 }
 
-/** Filled black button for the main action, such as "Delete" in a confirmation. */
+/**
+ * The frame of a button: filled black, or a 2 dp black outline. A button that cannot be used
+ * is never grey: it loses its fill and its outline is dotted, like the arrows of the page bar.
+ */
+fun Modifier.buttonFrame(filled: Boolean, enabled: Boolean, radius: Dp): Modifier =
+    if (filled && enabled) {
+        background(Ink, RoundedCornerShape(radius))
+    } else {
+        drawBehind {
+            val stroke = 2.dp.toPx()
+            drawRoundRect(
+                Ink,
+                topLeft = Offset(stroke / 2, stroke / 2),
+                size = Size(size.width - stroke, size.height - stroke),
+                cornerRadius = CornerRadius(radius.toPx() - stroke / 2),
+                style = Stroke(
+                    width = stroke,
+                    pathEffect = if (enabled) null else PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx())),
+                ),
+            )
+        }
+    }
+
+/** Filled black button for the main action, such as "Delete" in a confirmation; outlined until it can be used. */
 @Composable
 fun PrimaryButton(
     label: String?,
@@ -75,13 +104,12 @@ private fun KitButton(
     description: String?,
 ) {
     val shape = RoundedCornerShape(size.radius)
-    val frame = if (enabled) Ink else Faint
-    val content = if (filled) Paper else frame
+    val content = if (filled && enabled) Paper else Ink
     Row(
         modifier = modifier
             .heightIn(min = size.height)
             .clip(shape)
-            .then(if (filled) Modifier.background(frame, shape) else Modifier.border(2.dp, frame, shape))
+            .buttonFrame(filled, enabled, size.radius)
             .clickable(enabled = enabled, role = Role.Button, interactionSource = null, indication = null, onClick = onClick)
             .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
             .padding(horizontal = size.padding),
@@ -98,7 +126,10 @@ private fun KitButton(
     }
 }
 
-/** Square button with a glyph, such as the close button of a list entry. */
+/**
+ * Square button with a glyph in a 48 dp tap target, like Sotto's send button: a 40 dp outlined
+ * box with a 24 dp glyph, filled when it is the main action, or a bare 30 dp glyph.
+ */
 @Composable
 fun GlyphButton(
     icon: ImageVector,
@@ -108,26 +139,22 @@ fun GlyphButton(
     outlined: Boolean = true,
     filled: Boolean = false,
     enabled: Boolean = true,
-    size: Dp = 44.dp,
+    size: Dp = 40.dp,
 ) {
-    val shape = RoundedCornerShape(8.dp)
-    val frame = if (enabled) Ink else Faint
     Box(
         modifier = modifier
-            .size(size)
-            .clip(shape)
-            .then(
-                when {
-                    filled -> Modifier.background(frame, shape)
-                    outlined -> Modifier.border(2.dp, frame, shape)
-                    else -> Modifier
-                },
-            )
+            .size(maxOf(size, 48.dp))
             .clickable(enabled = enabled, role = Role.Button, interactionSource = null, indication = null, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = if (filled) Paper else frame, modifier = Modifier.size(if (outlined || filled) 22.dp else 28.dp))
+        if (outlined || filled) {
+            Box(Modifier.size(size).buttonFrame(filled, enabled, 11.dp), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = if (filled && enabled) Paper else Ink, modifier = Modifier.size(24.dp))
+            }
+        } else {
+            Icon(icon, contentDescription = null, tint = Ink, modifier = Modifier.size(30.dp))
+        }
     }
 }
 
@@ -148,7 +175,7 @@ fun WideButton(
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(shape)
-            .border(2.dp, Ink, shape)
+            .buttonFrame(filled = false, enabled = true, radius = 12.dp)
             .clickable(role = Role.Button, interactionSource = null, indication = null, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -187,10 +214,10 @@ fun StepBar(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+        modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        GlyphButton(Glyphs.Previous, previousDescription, onPrevious, size = 40.dp)
+        GlyphButton(Glyphs.Previous, previousDescription, onPrevious)
         TextMMD(
             text = label,
             modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
@@ -199,7 +226,7 @@ fun StepBar(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        GlyphButton(Glyphs.Next, nextDescription, onNext, size = 40.dp)
+        GlyphButton(Glyphs.Next, nextDescription, onNext)
     }
 }
 
@@ -214,12 +241,11 @@ internal fun StepFrame(
 ) {
     val size = ButtonSize.SMALL
     val shape = RoundedCornerShape(size.radius)
-    val frame = if (enabled) Ink else Faint
     Box(
         modifier = Modifier
             .heightIn(min = size.height)
             .clip(shape)
-            .then(if (filled) Modifier.background(frame, shape) else Modifier.border(2.dp, frame, shape))
+            .buttonFrame(filled, enabled, size.radius)
             .clickable(enabled = enabled, role = Role.Button, interactionSource = null, indication = null, onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = description }
             .padding(horizontal = size.padding),

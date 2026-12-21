@@ -62,7 +62,7 @@ fun ReadingScreen(settings: Settings) {
     Column(Modifier.fillMaxSize()) {
         Header(
             title = stringResource(titleId),
-            subtitle = stringResource(R.string.chapter_of, chapter + 1, CHAPTERS.size),
+            label = stringResource(R.string.chapter_of, chapter + 1, CHAPTERS.size),
             left = if (chapter > 0) {
                 HeaderAction(Glyphs.Back, stringResource(R.string.chapter_previous), label = stringResource(R.string.chapter_short, chapter)) { chapter-- }
             } else null,

@@ -3,7 +3,6 @@
     <string name="app_name" translatable="false">Kompakt Kit</string>
 
     <string name="tab_messages">Chats</string>
-    <string name="messages_title">Messages</string>
     <string name="tab_reading">Reading</string>
     <string name="tab_calendar">Calendar</string>
     <string name="tab_menu">Menu</string>
@@ -20,7 +19,6 @@
     <string name="cancel">Cancel</string>
     <string name="close">Close</string>
     <string name="delete">Delete</string>
-    <string name="delete_title">Delete conversations?</string>
     <string name="select">Select</string>
     <string name="new_message">New message</string>
     <string name="demo_only">Only a demonstration.</string>
@@ -28,21 +26,27 @@
     <string name="restore">Load examples</string>
     <string name="empty_title">No messages</string>
     <string name="empty_text">Your conversations appear here.</string>
+    <string name="search">Search</string>
+    <string name="search_chats">Chats</string>
+    <string name="search_messages">Messages</string>
+    <string name="no_results">Nothing found.</string>
+    <string name="request">Request</string>
+    <string name="archived">Archived</string>
+    <string name="mark_read">Mark as read</string>
+    <string name="mark_unread">Mark as unread</string>
+    <string name="pin">Pin</string>
+    <string name="unpin">Unpin</string>
+    <string name="archive">Archive</string>
+    <string name="unarchive">Unarchive</string>
+    <string name="tap_again_to_delete">Tap again to delete</string>
+    <string name="deleted_one">Deleted %1$s.</string>
+    <string name="archived_one">Archived %1$s.</string>
+    <string name="unarchived_one">%1$s is back in the list.</string>
+    <string name="status_offline">Offline. Tap to connect.</string>
+    <string name="connected">Connected.</string>
     <string name="undo">Undo</string>
     <string name="undone">Undone.</string>
     <string name="done">Saved.</string>
-    <plurals name="selected">
-        <item quantity="one">%d selected</item>
-        <item quantity="other">%d selected</item>
-    </plurals>
-    <plurals name="delete_text">
-        <item quantity="one">One conversation will be deleted.</item>
-        <item quantity="other">%d conversations will be deleted.</item>
-    </plurals>
-    <plurals name="deleted">
-        <item quantity="one">Conversation deleted</item>
-        <item quantity="other">%d conversations deleted</item>
-    </plurals>
 
     <string name="chapter_of">Chapter %1$d of %2$d</string>
     <string name="chapter_short">C%1$d</string>
@@ -137,20 +141,20 @@
         <item>Events</item>
         <item>Birthdays</item>
     </string-array>
-    <!-- name|text|time|unread -->
+    <!-- name|text|time|flags: u unread, p pinned, a archived, r request -->
     <string-array name="demo_conversations">
-        <item>Anna Berger|See you tomorrow at the bakery!|09:41|1</item>
-        <item>Ben|Could you send me the recipe?|08:15|1</item>
-        <item>Family|Mum: Who brings the cake?|Yesterday</item>
-        <item>Clara White|Thank you for the lovely evening.|Yesterday</item>
-        <item>Dr Lang Practice|Your appointment on Monday at 10:30 is confirmed.|Sat</item>
-        <item>David|I am at the door.|Fri</item>
-        <item>Emma|Have you read the book yet?|Thu</item>
-        <item>Bike workshop|Your bike is ready to be picked up.|Wed</item>
-        <item>Greta Summer|Greetings from the holidays!|12 Dec</item>
-        <item>Hannes|Chess on Sunday?|10 Dec</item>
-        <item>Ida|Ok, fine.|5 Dec</item>
-        <item>Jonas Field|The papers are in the letterbox.|1 Dec</item>
+        <item>Anna Berger|See you tomorrow at the bakery, I\'ll bring the rolls|09:41|up</item>
+        <item>Ben|Could you send me the recipe?|08:15|up</item>
+        <item>Family|Mum: Who is bringing the cake?|Yesterday|</item>
+        <item>Clara White|Thank you for the lovely evening.|Yesterday|r</item>
+        <item>Dr. Lang\'s practice|Your appointment on Monday at 10:30 is confirmed.|Sat|</item>
+        <item>David|I\'m at the door.|Fri|</item>
+        <item>Emma|Have you read the book yet?|Thu|u</item>
+        <item>Bike workshop|Your bike is ready to be picked up.|Wed|</item>
+        <item>Greta Summer|Greetings from the holidays!|12 Dec|</item>
+        <item>Hannes|Shall we play chess on Sunday?|10 Dec|</item>
+        <item>Ida|Okay, fine.|5 Dec|a</item>
+        <item>Jonas Field|The papers are in the letterbox.|1 Dec|a</item>
     </string-array>
     <!-- day|time|title|place -->
     <string-array name="demo_events">
@@ -165,4 +169,7 @@
         <item>24|16:00|Presents|At home</item>
         <item>28|11:00|Hike|Meeting point station</item>
     </string-array>
+    <string name="about">About</string>
+    <string name="version">Version</string>
+    <string name="license">Licence</string>
 </resources>

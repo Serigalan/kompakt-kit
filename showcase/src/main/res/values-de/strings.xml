@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tab_messages">Chats</string>
-    <string name="messages_title">Nachrichten</string>
     <string name="tab_reading">Lesen</string>
     <string name="tab_calendar">Kalender</string>
     <string name="tab_menu">Menü</string>
@@ -18,7 +17,6 @@
     <string name="cancel">Abbrechen</string>
     <string name="close">Schließen</string>
     <string name="delete">Löschen</string>
-    <string name="delete_title">Unterhaltungen löschen?</string>
     <string name="select">Auswählen</string>
     <string name="new_message">Neue Nachricht</string>
     <string name="demo_only">Nur zur Vorführung.</string>
@@ -26,21 +24,27 @@
     <string name="restore">Beispiele laden</string>
     <string name="empty_title">Keine Nachrichten</string>
     <string name="empty_text">Hier erscheinen deine Unterhaltungen.</string>
+    <string name="search">Suchen</string>
+    <string name="search_chats">Chats</string>
+    <string name="search_messages">Nachrichten</string>
+    <string name="no_results">Nichts gefunden.</string>
+    <string name="request">Anfrage</string>
+    <string name="archived">Archiviert</string>
+    <string name="mark_read">Als gelesen markieren</string>
+    <string name="mark_unread">Als ungelesen markieren</string>
+    <string name="pin">Anheften</string>
+    <string name="unpin">Nicht mehr anheften</string>
+    <string name="archive">Archivieren</string>
+    <string name="unarchive">Aus dem Archiv holen</string>
+    <string name="tap_again_to_delete">Zum Löschen erneut tippen</string>
+    <string name="deleted_one">%1$s gelöscht.</string>
+    <string name="archived_one">%1$s archiviert.</string>
+    <string name="unarchived_one">%1$s ist wieder in der Liste.</string>
+    <string name="status_offline">Offline. Zum Verbinden tippen.</string>
+    <string name="connected">Verbunden.</string>
     <string name="undo">Rückgängig</string>
     <string name="undone">Rückgängig gemacht.</string>
     <string name="done">Gespeichert.</string>
-    <plurals name="selected">
-        <item quantity="one">%d ausgewählt</item>
-        <item quantity="other">%d ausgewählt</item>
-    </plurals>
-    <plurals name="delete_text">
-        <item quantity="one">Eine Unterhaltung wird gelöscht.</item>
-        <item quantity="other">%d Unterhaltungen werden gelöscht.</item>
-    </plurals>
-    <plurals name="deleted">
-        <item quantity="one">Unterhaltung gelöscht</item>
-        <item quantity="other">%d Unterhaltungen gelöscht</item>
-    </plurals>
 
     <string name="chapter_of">Kapitel %1$d von %2$d</string>
     <string name="chapter_short">K%1$d</string>
@@ -135,20 +139,20 @@
         <item>Terminen</item>
         <item>Geburtstagen</item>
     </string-array>
-    <!-- name|text|time|unread -->
+    <!-- name|text|time|flags: u unread, p pinned, a archived, r request -->
     <string-array name="demo_conversations">
-        <item>Anna Berger|Bis morgen beim Bäcker!|09:41|1</item>
-        <item>Ben|Kannst du mir das Rezept schicken?|08:15|1</item>
-        <item>Familie|Mama: Wer bringt den Kuchen mit?|Gestern</item>
-        <item>Clara Weiß|Danke für den schönen Abend.|Gestern</item>
-        <item>Praxis Dr. Lang|Ihr Termin am Montag um 10:30 ist bestätigt.|Sa</item>
-        <item>David|Ich stehe vor der Tür.|Fr</item>
-        <item>Emma|Hast du das Buch schon gelesen?|Do</item>
-        <item>Fahrradwerkstatt|Ihr Rad ist fertig und kann abgeholt werden.|Mi</item>
-        <item>Greta Sommer|Liebe Grüße aus dem Urlaub!|12.12.</item>
-        <item>Hannes|Spielen wir am Sonntag Schach?|10.12.</item>
-        <item>Ida|Ok, passt.|05.12.</item>
-        <item>Jonas Feld|Die Unterlagen liegen im Briefkasten.|01.12.</item>
+        <item>Anna Berger|Bis morgen beim Bäcker, ich bringe die Brötchen mit|09:41|up</item>
+        <item>Ben|Kannst du mir das Rezept schicken?|08:15|up</item>
+        <item>Familie|Mama: Wer bringt den Kuchen mit?|Gestern|</item>
+        <item>Clara Weiß|Danke für den schönen Abend.|Gestern|r</item>
+        <item>Praxis Dr. Lang|Ihr Termin am Montag um 10:30 ist bestätigt.|Sa|</item>
+        <item>David|Ich stehe vor der Tür.|Fr|</item>
+        <item>Emma|Hast du das Buch schon gelesen?|Do|u</item>
+        <item>Fahrradwerkstatt|Ihr Rad ist fertig und kann abgeholt werden.|Mi|</item>
+        <item>Greta Sommer|Liebe Grüße aus dem Urlaub!|12.12.|</item>
+        <item>Hannes|Spielen wir am Sonntag Schach?|10.12.|</item>
+        <item>Ida|Ok, passt.|05.12.|a</item>
+        <item>Jonas Feld|Die Unterlagen liegen im Briefkasten.|01.12.|a</item>
     </string-array>
     <!-- day|time|title|place -->
     <string-array name="demo_events">
@@ -163,4 +167,7 @@
         <item>24|16:00|Bescherung|Zu Hause</item>
         <item>28|11:00|Wanderung|Treffpunkt Bahnhof</item>
     </string-array>
+    <string name="about">Über</string>
+    <string name="version">Version</string>
+    <string name="license">Lizenz</string>
 </resources>

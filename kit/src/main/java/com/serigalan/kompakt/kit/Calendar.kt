@@ -71,7 +71,7 @@ fun MonthGrid(
                 TextMMD(
                     text = it,
                     modifier = Modifier.weight(1f),
-                    style = KitType.Caption.copy(fontWeight = FontWeight.Black),
+                    style = KitType.Caption.copy(fontWeight = FontWeight.Bold),
                     textAlign = TextAlign.Center,
                 )
             }
@@ -131,7 +131,7 @@ private fun DayCell(date: LocalDate, selected: Boolean, today: Boolean, events: 
                     fontSize = 19.sp,
                     lineHeight = 22.sp,
                     color = if (selected) Paper else Ink,
-                    fontWeight = if (selected || today) FontWeight.Black else FontWeight.Normal,
+                    fontWeight = if (selected || today) FontWeight.Bold else FontWeight.Normal,
                 ),
             )
         }

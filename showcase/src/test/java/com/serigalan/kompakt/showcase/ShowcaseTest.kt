@@ -12,6 +12,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.performTouchInput
 import com.serigalan.kompakt.kit.VolumeKeys
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -82,29 +86,54 @@ class ShowcaseTest {
 
     private fun exists(text: String) = rule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
 
-    @Test fun messages() {
-        shot("01-messages")
-        clickDescription(str(R.string.select))
-        click("Ben")
-        click("Familie")
-        shot("02-messages-select")
-        clickDescription(str(R.string.delete))
-        shot("03-confirm-sheet")
+    private fun shown(text: String) = rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+
+    @Test fun chats() {
+        shot("01-chats")
+        // A long press opens what can be done with a conversation, on a page of its own.
+        rule.onNodeWithText("Ben").performTouchInput { longClick() }
+        settle()
+        shot("02-chat-actions")
         click(str(R.string.delete))
-        shot("04-message-bar")
-        assertTrue(!exists("Familie"))
+        shot("03-delete-again")
+        click(str(R.string.tap_again_to_delete))
+        shot("04-notice")
+        assertTrue(!shown("Ben"))
         click(str(R.string.undo))
+        assertTrue(shown("Ben"))
+
+        // Pinning moves a conversation up, above the solid line.
+        rule.onNodeWithText("Familie").performTouchInput { longClick() }
+        settle()
+        click(str(R.string.pin))
         assertTrue(exists("Familie"))
+
+        // The status line goes once it is tapped.
+        click(str(R.string.status_offline))
+        assertTrue(!exists(str(R.string.status_offline)))
+
+        // The archive is the last row of the last page.
+        rule.onNodeWithContentDescription(str(com.serigalan.kompakt.kit.R.string.kit_page_next)).performTouchInput { longClick() }
+        settle()
+        shot("05-chats-last-page")
+        click(str(R.string.archived))
+        shot("06-archive")
+        back()
+
+        clickDescription(str(R.string.search))
+        rule.onNode(hasSetTextAction()).performTextInput("Ter")
+        settle()
+        shot("07-search")
     }
 
     @Test fun reading() {
         tab(R.string.tab_reading)
-        shot("05-reading")
+        shot("08-reading")
         assertTrue(rule.onAllNodesWithContentDescription(str(com.serigalan.kompakt.kit.R.string.kit_page_next)).fetchSemanticsNodes().isNotEmpty())
         press(KeyEvent.KEYCODE_VOLUME_DOWN)
-        shot("06-reading-page-2")
+        shot("09-reading-page-2")
         clickDescription(str(R.string.chapter_next))
-        shot("07-reading-chapter-2")
+        shot("10-reading-chapter-2")
 
         // With the volume keys switched off they change the volume and leave the page alone.
         rule.runOnUiThread { activity.settings.volume = VolumeKeys.OFF }
@@ -115,50 +144,50 @@ class ShowcaseTest {
 
     @Test fun calendar() {
         tab(R.string.tab_calendar)
-        shot("08-calendar-month")
+        shot("11-calendar-month")
         click(str(R.string.tab_day))
-        shot("09-calendar-day")
+        shot("12-calendar-day")
         click(str(R.string.tab_agenda))
-        shot("10-calendar-list")
+        shot("13-calendar-list")
     }
 
     @Test fun menu() {
         tab(R.string.tab_menu)
-        shot("11-menu")
+        shot("14-menu")
         click(str(R.string.section_controls))
-        shot("12-controls")
+        shot("15-controls")
         press(KeyEvent.KEYCODE_VOLUME_DOWN)
-        shot("13-controls-page-2")
+        shot("16-controls-page-2")
         back()
         click(str(R.string.section_buttons))
-        shot("14-buttons")
+        shot("17-buttons")
         back()
         click(str(R.string.section_input))
-        shot("15-input")
+        shot("18-input")
         back()
         click(str(R.string.section_dialogs))
         click(str(R.string.show_info))
-        shot("16-info-sheet")
+        shot("19-info-sheet")
         clickDescription(str(R.string.close))
         assertEquals(false, exists(str(R.string.info_text)))
         back()
         click(str(R.string.section_empty))
-        shot("17-empty")
+        shot("20-empty")
+        back()
+        click(str(R.string.section_type))
+        shot("21-type")
         back()
         press(KeyEvent.KEYCODE_VOLUME_DOWN)
-        shot("18-menu-page-2")
-        click(str(R.string.section_type))
-        shot("19-type")
-        back()
+        shot("22-menu-page-2")
         click(str(R.string.section_glyphs))
-        shot("20-glyphs")
+        shot("23-glyphs")
         back()
         click(str(R.string.section_settings))
-        shot("21-settings")
+        shot("24-settings")
         click("English")
         assertTrue(exists("Settings"))
-        shot("22-settings-english")
+        shot("25-settings-english")
         press(KeyEvent.KEYCODE_VOLUME_DOWN)
-        shot("23-settings-page-2")
+        shot("26-settings-page-2")
     }
 }

@@ -1,5 +1,9 @@
 package com.serigalan.kompakt.kit
 
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
@@ -130,6 +134,12 @@ interface Pager {
     val canForward: Boolean get() = page < count - 1
     val canBack: Boolean get() = page > 0
     fun turn(forward: Boolean): Boolean
+
+    /** Shows page [target], such as the first or the last after a long press on an arrow. */
+    fun go(target: Int) {
+        val goal = target.coerceIn(0, (count - 1).coerceAtLeast(0))
+        while (page != goal && turn(goal > page)) Unit
+    }
 }
 
 /** Page position of a [Paged] column; keeps the reading place when the layout changes. */
@@ -337,35 +347,39 @@ suspend fun PointerInputScope.detectPageSwipes(onTurn: (forward: Boolean) -> Uni
 @Composable
 fun PageBar(state: Pager, modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier.width(40.dp).fillMaxHeight(),
+        modifier = modifier.width(40.dp).fillMaxHeight().padding(bottom = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Arrow(up = true, enabled = state.canBack) { state.turn(false) }
-        Box(
+        Arrow(up = true, enabled = state.canBack, onClick = { state.turn(false) }, onLongClick = { state.go(0) })
+        Canvas(
             Modifier
                 .weight(1f)
-                .padding(vertical = 4.dp)
-                .width(8.dp)
-                .border(1.dp, Ink, RoundedCornerShape(4.dp)),
+                .width(6.dp)
+                .pointerInput(state) {
+                    detectTapGestures { at -> state.go((at.y / size.height * state.count).toInt()) }
+                },
         ) {
-            Canvas(Modifier.fillMaxSize()) {
-                val n = state.count
-                if (n <= 1) return@Canvas
-                val seg = size.height / n
-                drawRoundRect(
-                    Ink,
-                    topLeft = Offset(0f, seg * state.page),
-                    size = Size(size.width, seg),
-                    cornerRadius = CornerRadius(4.dp.toPx()),
-                )
-            }
+            val stroke = 1.dp.toPx()
+            val radius = CornerRadius(8.dp.toPx())
+            drawRoundRect(
+                Ink,
+                topLeft = Offset(stroke / 2, stroke / 2),
+                size = Size(size.width - stroke, size.height - stroke),
+                cornerRadius = radius,
+                style = Stroke(stroke),
+            )
+            val n = state.count.coerceAtLeast(1)
+            val step = size.height / n
+            drawRoundRect(Ink, topLeft = Offset(0f, step * state.page), size = Size(size.width, step), cornerRadius = radius)
         }
-        Arrow(up = false, enabled = state.canForward) { state.turn(true) }
+        Arrow(up = false, enabled = state.canForward, onClick = { state.turn(true) }, onLongClick = { state.go(state.count - 1) })
     }
 }
 
+/** Filled when there is a page that way, dotted when there is none; a long press goes to the first or last page. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Arrow(up: Boolean, enabled: Boolean, onClick: () -> Unit) {
+private fun Arrow(up: Boolean, enabled: Boolean, onClick: () -> Unit, onLongClick: () -> Unit) {
     val description = stringResource(if (up) R.string.kit_page_previous else R.string.kit_page_next)
     val icon = when {
         up && enabled -> MmdR.drawable.chevron_filled_up
@@ -375,9 +389,16 @@ private fun Arrow(up: Boolean, enabled: Boolean, onClick: () -> Unit) {
     }
     Box(
         modifier = Modifier
-            .size(width = 40.dp, height = 44.dp)
+            .size(width = 40.dp, height = 48.dp)
             .semantics { contentDescription = description }
-            .clickable(enabled = enabled, role = Role.Button, interactionSource = null, indication = null, onClick = onClick),
+            .combinedClickable(
+                enabled = enabled,
+                role = Role.Button,
+                interactionSource = null,
+                indication = null,
+                onClick = onClick,
+                onLongClick = onLongClick,
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp))
@@ -398,6 +419,9 @@ fun KeyTurnTarget(handler: (forward: Boolean) -> Unit) {
         onDispose { if (KeyTurns.target === target) KeyTurns.target = null }
     }
 }
+
+/** True inside a paged list whose page bar is shown: rows then run up to the bar. */
+val LocalBesideBar = compositionLocalOf { false }
 
 /** Size of the paged area, for sizing pictures so that they fit on one page. */
 val LocalPageSize = compositionLocalOf { DpSize(320.dp, 400.dp) }
@@ -428,7 +452,7 @@ fun PagedList(
                     else Modifier,
                 ),
         ) {
-            CompositionLocalProvider(LocalPageSize provides DpSize(maxWidth, maxHeight)) {
+            CompositionLocalProvider(LocalPageSize provides DpSize(maxWidth, maxHeight), LocalBesideBar provides (pages && !inset)) {
                 Paged(state, Modifier.fillMaxSize(), gap = gap, content = content)
             }
         }
