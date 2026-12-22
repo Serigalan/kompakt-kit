@@ -31,7 +31,7 @@ now, or that a field is still empty.
 | --- | --- |
 | `KompaktTheme`, `KitType` | MMD theme and the type scale of Messages (Lato, 15 to 36 sp), black and white with one grey |
 | `PagedRows`, `RowPagerState` | A list of like rows a page at a time, stretched so that every page is exactly full; only the rows of the page shown are built, so it suits long lists, with headings between them if need be; turning on from the first or last page can open something else |
-| `RowList`, `RowListScope` | The rows of a settings page or a menu, of any kind and all equally high, with headings; rows can come and go below their switch |
+| `RowList`, `RowListScope` | The rows of a settings page or a menu, of any kind and all equally high, with headings; rows can come and go below their switch; `rows = 6` puts exactly six on a page, as `PagedRows` does |
 | `PagedList`, `Paged`, `PagedState`, `rememberPagedState` | Lays mixed content out on whole pages: no scrolling, no cut lines; in a form the page of the field being edited stays in view above the keyboard |
 | `PageBar`, `PageKeys`, `VolumeKeys` | The page bar (shown only when there is more than one page); volume keys and D-pad turn pages, music keeps its volume keys |
 | `AppFrame`, `NavStack` | Screen frame with the message bar and sheets, and a back stack |

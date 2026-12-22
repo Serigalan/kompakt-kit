@@ -162,6 +162,42 @@ class FormTest {
         assertEquals(List(4) { 100 }, (0..3).map { heights[it] })
     }
 
+    @Test fun aPageHoldsExactlyTheNumberOfRowsAskedFor() {
+        val state = RowPagerState()
+        val heights = HashMap<Int, Int>()
+        var count by mutableIntStateOf(6)
+        var room by mutableIntStateOf(695)
+        rule.runOnUiThread {
+            rule.activity.setContent {
+                KompaktTheme {
+                    with(LocalDensity.current) {
+                        Box(Modifier.height(room.toDp())) {
+                            PagedRows(count, state = state, rows = 6) { i ->
+                                Box(Modifier.fillMaxSize().onSizeChanged { heights[i] = it.height })
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        // Six rows are one page, filled to the last pixel.
+        assertEquals(1, state.count)
+        assertEquals(695, (0..5).sumOf { heights.getValue(it) })
+        assertTrue(heights.values.max() - heights.values.min() <= 1)
+        // A short list keeps the height; a longer one goes on to the next page.
+        count = 2
+        rule.waitForIdle()
+        assertEquals(listOf(115, 115), (0..1).map { heights[it] })
+        count = 13
+        rule.waitForIdle()
+        assertEquals(3, state.count)
+        // The keyboard leaves room for fewer: 56 dp is 84 px here.
+        room = 270
+        rule.waitForIdle()
+        assertEquals(5, state.count)
+    }
+
     @Test fun rowsOfAllKindsAreEquallyHighAndComeAndGoBelowTheirSwitch() {
         var on by mutableStateOf(false)
         rule.runOnUiThread {

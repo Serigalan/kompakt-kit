@@ -76,6 +76,9 @@ class RowPagerState(page: Int = 0) : Pager {
 fun rememberRowPagerState(start: Int = 0): RowPagerState =
     rememberSaveable(saver = RowPagerState.Saver) { RowPagerState().apply { if (start > 0) showRow(start) } }
 
+/** The least height of a row with two lines, where [PagedRows] is asked for more rows than fit. */
+private val LEAST_ROW = 56.dp
+
 /** True inside a row of [PagedRows], which has its height given: [ListRow] and [SectionHeading] then fill it. */
 internal val LocalRowSlot = compositionLocalOf { false }
 
@@ -114,6 +117,9 @@ internal fun pageStarts(count: Int, height: Float, row: Float, head: Float, head
  * the kit's, with a title and a detail of one line each; a [heading] between them is a
  * [SectionHeading], which is only as high as its line of text and never ends a page.
  *
+ * With [rows] a page holds exactly that many, whatever [rowHeight] says, and fewer only where the
+ * keyboard leaves no room for them. A list that is shorter keeps the same height for its rows.
+ *
  * Something else can lie before the first page or after the last: turning on from there calls
  * [onBefore] or [onAfter], and the arrow of the bar shows that there is more that way.
  */
@@ -123,6 +129,7 @@ fun PagedRows(
     modifier: Modifier = Modifier,
     rowHeight: Dp = 72.dp,
     state: RowPagerState = rememberRowPagerState(),
+    rows: Int? = null,
     key: (Int) -> Any = { it },
     heading: (Int) -> Boolean = { false },
     onBefore: (() -> Unit)? = null,
@@ -148,7 +155,10 @@ fun PagedRows(
         val density = LocalDensity.current
         // Worked out in pixels, so that the rows of a page are exactly as high as the list.
         val heightPx = if (constraints.hasBoundedHeight) constraints.maxHeight else with(density) { (rowHeight * 6).roundToPx() }
-        val minRow = with(density) { rowHeight.toPx() }
+        val minRow = with(density) {
+            // Whole pixels, so that the rows asked for never add up to more than the page.
+            if (rows != null) (heightPx / rows).toFloat().coerceAtLeast(LEAST_ROW.toPx()) else rowHeight.toPx()
+        }
         val headPx = with(density) { (HEADING_AROUND.toPx() + KitType.Heading.lineHeight.toPx()).roundToInt() }
         val starts = pageStarts(count, heightPx.toFloat(), minRow, headPx.toFloat(), heading)
         val pages = starts.size
@@ -167,17 +177,19 @@ fun PagedRows(
                     val first = starts[page]
                     val end = if (page + 1 < pages) starts[page + 1] else count
                     val headings = (first until end).count(heading)
-                    val rows = (end - first - headings).coerceAtLeast(1)
+                    val shown = (end - first - headings).coerceAtLeast(1)
                     // The rows share what the headings leave. A last page that is not full keeps
-                    // the height rows have on a page without headings.
-                    val room = (heightPx - headings * headPx).coerceAtLeast(rows)
-                    val full = room / rows
-                    val usual = heightPx / (heightPx / minRow).toInt().coerceAtLeast(1)
-                    val rowPx = if (page == pages - 1) minOf(full, usual) else full
+                    // the height rows have on a page without headings. A page that has the number of
+                    // rows asked for is filled to the last pixel, also when it is the last one.
+                    val room = (heightPx - headings * headPx).coerceAtLeast(shown)
+                    val full = room / shown
+                    val most = (heightPx / minRow).toInt().coerceAtLeast(1)
+                    val partial = page == pages - 1 && (rows == null || shown < most)
+                    val rowPx = if (partial) minOf(full, heightPx / most) else full
                     // The pixels left over by the division go to the last rows, one each, so that none
-                    // looks higher than the others. On the last page they stay free.
-                    val rest = if (page == pages - 1) 0 else room - full * rows
-                    var left = rows
+                    // looks higher than the others. On a page that is not full they stay free.
+                    val rest = if (partial) 0 else room - full * shown
+                    var left = shown
                     for (index in first until end) {
                         val px = if (heading(index)) headPx else if (left-- <= rest) rowPx + 1 else rowPx
                         key(key(index)) {

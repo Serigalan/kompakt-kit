@@ -29,15 +29,16 @@ class RowListScope internal constructor() {
  * What only matters while something is on is best added below its switch while it is, with an
  * `if`: the rows above stay where they are. A row that leads to such a page can say in its detail
  * line how things are set. As in [PagedRows] a title and a detail have one line each, a title
- * alone two; there is room for eight rows on a page.
+ * alone two; there is room for eight rows on a page, or for exactly [rows] if that is given.
  */
 @Composable
 fun RowList(
     modifier: Modifier = Modifier,
     rowHeight: Dp = 57.dp,
     state: RowPagerState = rememberRowPagerState(),
+    rows: Int? = null,
     content: RowListScope.() -> Unit,
 ) {
     val items = RowListScope().apply(content).items
-    PagedRows(items.size, modifier, rowHeight, state, key = { items[it].key }, heading = { items[it].heading }) { items[it].content() }
+    PagedRows(items.size, modifier, rowHeight, state, rows, key = { items[it].key }, heading = { items[it].heading }) { items[it].content() }
 }
