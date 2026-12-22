@@ -52,11 +52,12 @@ import com.mudita.mmd.components.text.TextMMD
 
 /** Right margin of a row: none beside the page bar, 16 dp otherwise. */
 @Composable
-private fun rowEnd(): Dp = if (LocalBesideBar.current) 0.dp else 16.dp
+internal fun rowEnd(): Dp = if (LocalBesideBar.current) 0.dp else 16.dp
 
 /**
- * Entry of a list: content between the margins, at least [minHeight] high, and the dotted line below. Inside [Paged] the row is one unit that is
- * never split across pages.
+ * Entry of a list: content between the margins, at least [minHeight] high, and the dotted line
+ * below. Inside [Paged] the row is one unit that is never split across pages; inside
+ * [PagedRows] it fills the height its row is given.
  */
 @Composable
 fun ListRow(
@@ -67,9 +68,12 @@ fun ListRow(
     content: @Composable RowScope.() -> Unit,
 ) {
     val end = rowEnd()
-    Column(Modifier.pagedItem(before = 0.dp).fillMaxWidth().then(modifier)) {
+    val slot = LocalRowSlot.current
+    Column(Modifier.pagedItem(before = 0.dp).then(if (slot) Modifier.fillMaxSize() else Modifier.fillMaxWidth()).then(modifier)) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = minHeight).padding(start = 16.dp, end = end, top = 8.dp, bottom = 8.dp),
+            Modifier
+                .fillMaxWidth()
+                .then(if (slot) Modifier.weight(1f).padding(start = 16.dp, end = end) else Modifier.heightIn(min = minHeight).padding(start = 16.dp, end = end, top = 8.dp, bottom = 8.dp)),
             verticalAlignment = alignment,
             content = content,
         )
@@ -84,15 +88,17 @@ private val SETTING = 56.dp
 @Composable
 private fun RowScope.RowText(title: String, detail: String?, style: TextStyle = KitType.Name, enabled: Boolean = true) {
     val color = if (enabled) Ink else Faint
+    // A row of a given height has room for two lines, whichever they are.
+    val slot = LocalRowSlot.current
     Column(Modifier.weight(1f)) {
         TextMMD(
             text = title,
             style = style.copy(color = color),
-            maxLines = 2,
+            maxLines = if (slot && detail != null) 1 else 2,
             overflow = TextOverflow.Ellipsis,
         )
         if (detail != null) {
-            TextMMD(text = detail, style = KitType.BodySmall.copy(color = color), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            TextMMD(text = detail, style = KitType.BodySmall.copy(color = color), maxLines = if (slot) 1 else 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -180,7 +186,7 @@ private fun Mark(content: @Composable () -> Unit) {
 
 /** The circle of a choice: 26 dp with a 2.25 dp ring, and a 14 dp dot when chosen. */
 @Composable
-private fun RadioMark(selected: Boolean) {
+fun RadioMark(selected: Boolean) {
     Canvas(Modifier.size(26.dp)) {
         val ring = 2.25.dp.toPx()
         drawCircle(Ink, radius = (size.minDimension - ring) / 2, style = Stroke(ring))
@@ -190,7 +196,7 @@ private fun RadioMark(selected: Boolean) {
 
 /** The box of a choice: 19.5 dp, black with a white tick when picked. */
 @Composable
-private fun CheckMark(checked: Boolean) {
+fun CheckMark(checked: Boolean) {
     val shape = RoundedCornerShape(2.dp)
     Box(Modifier.size(19.5.dp).then(if (checked) Modifier.background(Ink, shape) else Modifier.border(1.5.dp, Ink, shape))) {
         if (checked) Icon(Glyphs.Check, contentDescription = null, tint = Paper, modifier = Modifier.fillMaxSize().padding(1.dp))
@@ -232,7 +238,14 @@ fun CheckRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit, detai
 @Composable
 fun SectionHeading(text: String) {
     val end = rowEnd()
-    Column(Modifier.pagedItem(heading = true, before = 0.dp).fillMaxWidth().padding(start = 16.dp, end = end, top = 16.dp)) {
+    val slot = LocalRowSlot.current
+    Column(
+        Modifier
+            .pagedItem(heading = true, before = 0.dp)
+            .then(if (slot) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
+            .padding(start = 16.dp, end = end, top = 16.dp),
+        verticalArrangement = Arrangement.Bottom,
+    ) {
         TextMMD(
             text = text,
             modifier = Modifier.padding(bottom = 4.dp).semantics { heading() },

@@ -28,9 +28,13 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mudita.mmd.components.text.TextMMD
@@ -80,11 +84,13 @@ fun SearchPill(
 /**
  * A labelled text field for forms: the label in small black type, the text in 21 sp and a
  * line below that thickens while the field is being edited. Label, text and line start at the
- * same 16 dp margin as the rows of a list.
+ * same 16 dp margin as the rows of a list. In a [Paged] form the page of the field being edited
+ * stays in view when the keyboard takes its room. A [password] shows as dots. Without a [label],
+ * for the only field of a page whose title says what it is, there is just the text and the line.
  */
 @Composable
 fun InputField(
-    label: String,
+    label: String?,
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -93,24 +99,38 @@ fun InputField(
     keyboardType: KeyboardType = KeyboardType.Text,
     imeAction: ImeAction = if (singleLine) ImeAction.Next else ImeAction.Default,
     onImeAction: (() -> Unit)? = null,
+    capitalization: KeyboardCapitalization = KeyboardCapitalization.Unspecified,
+    autoCorrect: Boolean = true,
+    password: Boolean = false,
+    enabled: Boolean = true,
+    minLines: Int = if (singleLine) 1 else 3,
+    textStyle: TextStyle = KitType.Body,
 ) {
     var focused by remember { mutableStateOf(false) }
-    Column(modifier.fillMaxWidth().pagedItem(before = 4.dp).padding(horizontal = 16.dp, vertical = 6.dp)) {
-        TextMMD(text = label, style = KitType.LabelSmall.copy(fontWeight = FontWeight.Black))
+    Column(modifier.fillMaxWidth().pagedItem(before = 4.dp, editing = focused).padding(start = 16.dp, end = rowEnd(), top = 6.dp, bottom = 6.dp)) {
+        if (label != null) TextMMD(text = label, style = KitType.LabelSmall.copy(fontWeight = FontWeight.Black))
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
             modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
-            textStyle = KitType.Body,
+            enabled = enabled,
+            textStyle = if (enabled) textStyle else textStyle.copy(color = Faint),
             singleLine = singleLine,
-            minLines = if (singleLine) 1 else 3,
+            minLines = minLines,
             cursorBrush = SolidColor(Ink),
-            keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
+            visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
+            keyboardOptions = KeyboardOptions(
+                capitalization = capitalization,
+                // Left to the keyboard unless it is turned off, as for an address.
+                autoCorrectEnabled = if (autoCorrect) null else false,
+                keyboardType = keyboardType,
+                imeAction = imeAction,
+            ),
             keyboardActions = if (onImeAction != null) KeyboardActions(onAny = { onImeAction() }) else KeyboardActions.Default,
             decorationBox = { field ->
                 Column {
                     Box(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
-                        if (value.isEmpty() && hint != null) TextMMD(text = hint, style = KitType.Body.copy(color = Hint))
+                        if (value.isEmpty() && hint != null) TextMMD(text = hint, style = textStyle.copy(color = Hint))
                         field()
                     }
                     Box(Modifier.fillMaxWidth().height(3.dp), contentAlignment = Alignment.BottomStart) {

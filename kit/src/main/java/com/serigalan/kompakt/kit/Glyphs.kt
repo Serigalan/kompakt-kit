@@ -191,6 +191,13 @@ object Glyphs {
         moveTo(5.5f, 3.5f); lineTo(13.5f, 3.5f); lineTo(18.5f, 8.5f); lineTo(18.5f, 20.5f); lineTo(5.5f, 20.5f); close()
         moveTo(13.5f, 3.5f); lineTo(13.5f, 8.5f); lineTo(18.5f, 8.5f)
     }
+    /** A pin on a map. */
+    val Place = glyph {
+        moveTo(12f, 20.5f); quadTo(5f, 14f, 5f, 10f)
+        arcToRelative(7f, 7f, 0f, true, true, 14f, 0f)
+        quadTo(19f, 14f, 12f, 20.5f); close()
+        ring(12f, 10f, 2.4f)
+    }
     val Overview = glyph {
         moveTo(4.5f, 6.5f); lineTo(4.6f, 6.5f)
         moveTo(4.5f, 12f); lineTo(4.6f, 12f)
@@ -234,6 +241,7 @@ object Glyphs {
             "MicOff" to MicOff, "Speaker" to Speaker, "Headset" to Headset, "Bluetooth" to Bluetooth,
             "Play" to Play, "Stop" to Stop, "File" to File, "Picture" to Picture,
             "Overview" to Overview, "Download" to Download, "Downloaded" to Downloaded,
+            "Place" to Place,
         )
     }
 

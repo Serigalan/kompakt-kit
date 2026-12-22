@@ -44,6 +44,34 @@ class PaginationTest {
         assertEquals(l[4].top, p.tops[2])
     }
 
+    @Test fun whatFitsOnOnePageIsNotCutAtTheAnchor() {
+        val p = Pagination.pages(lines(3), height = 70, anchorLine = 2)
+        assertArrayEquals(intArrayOf(0), p.first)
+    }
+
+    @Test fun aFormIsCutFromItsTopAndShowsThePageOfTheFieldBeingEdited() {
+        val l = lines(1, 1, 1, 1, 1) // Tops 0, 24, 48, 72, 96.
+        val state = PagedState()
+        state.layout(l, 200, form = true)
+        assertEquals(1, state.count)
+        // The keyboard leaves room for two fields, and the fourth is being edited.
+        state.layout(l, 50, form = true, editing = 3)
+        assertEquals(3, state.count)
+        assertEquals(1, state.page)
+        // Without the keyboard it is one page again.
+        state.layout(l, 200, form = true)
+        assertEquals(1, state.count)
+        assertEquals(0, state.page)
+    }
+
+    @Test fun rowsArePagedAndAHeadingNeverEndsAPage() {
+        assertArrayEquals(intArrayOf(0), pageStarts(0, 4) { false })
+        assertArrayEquals(intArrayOf(0), pageStarts(4, 4) { false })
+        assertArrayEquals(intArrayOf(0, 4, 8), pageStarts(9, 4) { false })
+        assertArrayEquals(intArrayOf(0, 3, 7), pageStarts(9, 4) { it == 3 })
+        assertArrayEquals(intArrayOf(0, 1, 2), pageStarts(3, 1) { true })
+    }
+
     @Test fun tallItemGetsItsOwnPage() {
         val l = listOf(PageLine(0, 20, 0, 0, false), PageLine(24, 300, 1, 0, false), PageLine(304, 324, 2, 0, false))
         val p = Pagination.pages(l, height = 100)

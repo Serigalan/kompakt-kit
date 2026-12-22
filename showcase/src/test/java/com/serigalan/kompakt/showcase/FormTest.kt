@@ -1,0 +1,110 @@
+package com.serigalan.kompakt.showcase
+
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.unit.dp
+import com.serigalan.kompakt.kit.EntryRow
+import com.serigalan.kompakt.kit.InputField
+import com.serigalan.kompakt.kit.KompaktTheme
+import com.serigalan.kompakt.kit.PagedList
+import com.serigalan.kompakt.kit.PagedRows
+import com.serigalan.kompakt.kit.PagedState
+import com.serigalan.kompakt.kit.RowPagerState
+import com.serigalan.kompakt.kit.SectionHeading
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** Forms and long lists on pages, with the room the keyboard leaves. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "de-w320dp-h533dp-hdpi")
+class FormTest {
+
+    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+
+    @Test fun theFieldBeingEditedStaysInViewAndNextReachesOtherPages() {
+        val state = PagedState()
+        val values = mutableStateListOf("a", "b", "c", "d", "e")
+        var room by mutableIntStateOf(500)
+        rule.runOnUiThread {
+            rule.activity.setContent {
+                KompaktTheme {
+                    Box(Modifier.height(room.dp)) {
+                        PagedList(state, inset = false) {
+                            values.forEachIndexed { i, value -> InputField("Feld $i", value, { values[i] = it }) }
+                        }
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        assertEquals(1, state.count)
+        rule.onNodeWithText("c").performClick()
+        rule.waitForIdle()
+        // The keyboard comes up and leaves room for two fields.
+        room = 180
+        rule.waitForIdle()
+        assertTrue(state.count > 1)
+        assertEquals(1, state.page)
+        rule.onNodeWithText("c").assertIsFocused()
+        // "Next" goes on to a field of the next page.
+        rule.onNodeWithText("c").performImeAction()
+        rule.onNodeWithText("d").assertIsFocused().performImeAction()
+        rule.waitForIdle()
+        rule.onNode(hasText("e") and hasSetTextAction()).assertIsFocused()
+        assertEquals(2, state.page)
+        // The keyboard goes: one page again.
+        room = 500
+        rule.waitForIdle()
+        assertEquals(1, state.count)
+        assertEquals(0, state.page)
+    }
+
+    @Test fun rowsOpenAtARowAndAHeadingDoesNotEndAPage() {
+        val state = RowPagerState().apply { showRow(9) }
+        var headings by mutableStateOf(setOf(3))
+        rule.runOnUiThread {
+            rule.activity.setContent {
+                KompaktTheme {
+                    // Room for four rows of 100 dp.
+                    Box(Modifier.height(410.dp)) {
+                        PagedRows(12, rowHeight = 100.dp, state = state, heading = { it in headings }) { i ->
+                            if (i in headings) SectionHeading("Gruppe") else EntryRow("Zeile $i", "Text")
+                        }
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        // Pages 0-2, 3-6, 7-10, 11.
+        assertEquals(4, state.count)
+        assertEquals(2, state.page)
+        rule.onNodeWithText("Zeile 9").assertExists()
+        rule.runOnUiThread { state.turn(false) }
+        rule.waitForIdle()
+        rule.onNodeWithText("Gruppe").assertExists()
+        headings = emptySet()
+        rule.waitForIdle()
+        assertEquals(3, state.count)
+    }
+}

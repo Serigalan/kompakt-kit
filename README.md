@@ -30,22 +30,22 @@ now, or that a field is still empty.
 | Part | What it does |
 | --- | --- |
 | `KompaktTheme`, `KitType` | MMD theme and the type scale of Messages (Lato, 15 to 36 sp), black and white with one grey |
-| `PagedRows`, `RowPagerState` | A list of like rows a page at a time, stretched so that every page is exactly full |
-| `PagedList`, `Paged`, `PagedState`, `rememberPagedState` | Lays mixed content out on whole pages: no scrolling, no cut lines |
+| `PagedRows`, `RowPagerState` | A list of like rows a page at a time, stretched so that every page is exactly full; only the rows of the page shown are built, so it suits long lists, with headings between them if need be |
+| `PagedList`, `Paged`, `PagedState`, `rememberPagedState` | Lays mixed content out on whole pages: no scrolling, no cut lines; in a form the page of the field being edited stays in view above the keyboard |
 | `PageBar`, `PageKeys`, `VolumeKeys` | The page bar (shown only when there is more than one page); volume keys and D-pad turn pages, music keeps its volume keys |
 | `AppFrame`, `NavStack` | Screen frame with the message bar and sheets, and a back stack |
-| `Header`, `HeaderAction`, `backAction`, `SearchHeader` | 67 dp header with a 3 dp rule: back, title with a small line below, icon, outlined and filled actions; or a search field in place of the title |
+| `Header`, `HeaderAction`, `backAction`, `SearchHeader` | 67 dp header with a 3 dp rule: back, title (a size smaller where it would be cut off) with a small line below, icon, outlined and filled actions; or a search field in place of the title |
 | `ConversationRow`, `FolderRow`, `StatusLine` | The conversation list of Sotto: unread dot and bold line, a solid rule after pinned rows, the archive as last row, the connection state at the foot |
-| `ListRow`, `EntryRow`, `MenuRow`, `ActionRow`, `SwitchRow`, `ChoiceRow`, `CheckRow`, `TimeRow`, `RemovableRow`, `SectionHeading` | Rows with dotted dividers; choices have a circle or a box on the left and are bold when chosen |
+| `ListRow`, `EntryRow`, `MenuRow`, `ActionRow`, `SwitchRow`, `ChoiceRow`, `CheckRow`, `TimeRow`, `RemovableRow`, `SectionHeading`, `RadioMark`, `CheckMark` | Rows with dotted dividers; choices have a circle or a box on the left and are bold when chosen |
 | `PrimaryButton`, `SecondaryButton`, `GlyphButton`, `WideButton`, `StepBar` | Buttons in three sizes (56, 48, 36 dp); grey when they cannot be used |
 | `TopTabs` | Tabs inside a screen, underlined |
-| `InputField`, `SearchPill` | Text fields with a label and an underline, and a round search field |
+| `InputField`, `SearchPill` | Text fields with a label and an underline, also for passwords, and a round search field |
 | `LocalOverlays`, `ConfirmSheet`, `InfoSheet`, `BottomSheet` | Bottom sheets that ask or tell, and a black message bar at the foot with an optional action such as Undo |
 | `EmptyState` | One line that says why a list is empty and where to start |
 | `DatePicker`, `MonthSteppers`, `MonthGrid`, `TimePicker` | A month with today and the chosen day, optionally with event dots, month and year between arrows; a time set with arrows or typed in |
 | `monthTitle`, `dayTitle`, `firstDayOfWeek` | Dates in the language of the interface |
 | `PageText`, `typeset`, `appendLink` | Justified, hyphenated text with dashed links that fits the pages |
-| `Glyphs` | 43 line icons on a 24 grid |
+| `Glyphs` | 44 line icons on a 24 grid |
 | `AppLanguage` | Lets an app use another language than the phone |
 
 Texts of the kit are in English and German.

@@ -73,13 +73,15 @@ class Pages(val tops: IntArray, val bottoms: IntArray, val first: IntArray) {
  * every page starts at the top of a line and takes lines while they fit completely; a page
  * never ends with a heading when more lines follow (the heading moves to the next page).
  * With an anchor, a page starts exactly at the anchor line and earlier pages are cut
- * backwards from it, so the reader keeps their place when the layout changes above.
+ * backwards from it, so the reader keeps their place when the layout changes above. What fits
+ * on one page is always one page.
  */
 object Pagination {
     fun pages(lines: List<PageLine>, height: Int, anchorLine: Int = 0): Pages {
         if (lines.isEmpty()) return Pages(intArrayOf(0), intArrayOf(0), intArrayOf(0))
         val h = height.coerceAtLeast(1)
-        val anchor = anchorLine.coerceIn(0, lines.lastIndex)
+        val whole = lines.last().bottom - lines.first().top <= h
+        val anchor = if (whole) 0 else anchorLine.coerceIn(0, lines.lastIndex)
         val starts = ArrayList<Int>()
 
         val back = ArrayList<Int>()
@@ -182,18 +184,24 @@ class PagedState(initial: Anchor? = null, atEnd: Boolean = false) : Pager {
         version++
     }
 
-    internal fun layout(newLines: List<PageLine>, height: Int) {
-        val sig = IntArray(newLines.size * 2 + 1)
+    /**
+     * Cuts the pages anew when something has changed. A [form], a column with text fields, is
+     * always cut from its top, so that its pages are not shifted by the keyboard coming and
+     * going, and the page of the item being typed into, [editing], is the one shown.
+     */
+    internal fun layout(newLines: List<PageLine>, height: Int, form: Boolean = false, editing: Int = -1) {
+        val sig = IntArray(newLines.size * 2 + 2)
         sig[0] = height
-        newLines.forEachIndexed { i, l -> sig[i * 2 + 1] = l.top; sig[i * 2 + 2] = l.bottom }
+        sig[1] = editing
+        newLines.forEachIndexed { i, l -> sig[i * 2 + 2] = l.top; sig[i * 2 + 3] = l.bottom }
         if (signature?.contentEquals(sig) == true) return
         signature = sig
         lines = newLines
-        val start = anchor
+        val start = if (editing >= 0) Anchor(editing, 0) else anchor
         val anchorLine = if (!landAtEnd && start != null) Pagination.lineOf(newLines, start) else 0
-        val p = Pagination.pages(newLines, height, anchorLine)
+        val p = Pagination.pages(newLines, height, if (form) 0 else anchorLine)
         pages = p
-        val index = if (landAtEnd) p.count - 1 else p.first.indexOf(anchorLine).coerceAtLeast(0)
+        val index = if (landAtEnd) p.count - 1 else p.first.indexOfLast { it <= anchorLine }.coerceAtLeast(0)
         landAtEnd = false
         if (count != p.count) count = p.count
         if (page != index) page = index
@@ -214,16 +222,18 @@ class LineSource {
     var layout: TextLayoutResult? = null
 }
 
-private class PagedItem(val heading: Boolean, val text: LineSource?, val before: Dp?) : ParentDataModifier {
+private class PagedItem(val heading: Boolean, val text: LineSource?, val before: Dp?, val editing: Boolean?) : ParentDataModifier {
     override fun Density.modifyParentData(parentData: Any?): Any = this@PagedItem
 }
 
 /**
  * Marks a direct child of [Paged]. [text] must belong to a text drawn at the child's top edge;
  * [heading] keeps the child together with the line after it; [before] overrides the gap above.
+ * A child that can be typed into sets [editing], true while it has the focus: its page is then
+ * shown, and the keyboard's "next" key reaches it from another page.
  */
-fun Modifier.pagedItem(text: LineSource? = null, heading: Boolean = false, before: Dp? = null): Modifier =
-    this.then(PagedItem(heading, text, before))
+fun Modifier.pagedItem(text: LineSource? = null, heading: Boolean = false, before: Dp? = null, editing: Boolean? = null): Modifier =
+    this.then(PagedItem(heading, text, before, editing))
 
 /**
  * A column of children that is shown one page at a time instead of scrolling. Children are
@@ -260,10 +270,16 @@ fun Paged(
         var y = 0
         var previousHeading = false
         var any = false
+        var form = false
+        var editing = -1
         measurables.forEachIndexed { i, m ->
             val p = m.measure(child)
             placeables += p
             val data = m.parentData as? PagedItem
+            if (data?.editing != null) {
+                form = true
+                if (data.editing) editing = i
+            }
             if (p.height > 0) {
                 if (any) {
                     y += when {
@@ -294,7 +310,7 @@ fun Paged(
                 tops[i] = y
             }
         }
-        state.layout(lines, height)
+        state.layout(lines, height, form, editing)
         layout(width, height) {
             val pages = state.pages
             val page = state.page
@@ -302,7 +318,12 @@ fun Paged(
             val bottom = pages?.bottoms?.getOrNull(page) ?: height
             state.visibleHeight = bottom - top
             placeables.forEachIndexed { i, p ->
-                if (p.height > 0 && tops[i] < bottom && tops[i] + p.height > top) p.place(0, tops[i] - top)
+                if (p.height > 0 && tops[i] < bottom && tops[i] + p.height > top) {
+                    p.place(0, tops[i] - top)
+                } else if ((measurables[i].parentData as? PagedItem)?.editing != null) {
+                    // Only what is placed can take the focus: fields of other pages wait out of sight.
+                    p.place(0, if (tops[i] >= bottom) maxOf(tops[i] - top, height) else tops[i] - top)
+                }
             }
         }
     }
@@ -402,9 +423,23 @@ private fun Arrow(up: Boolean, enabled: Boolean, onClick: () -> Unit, onLongClic
     }
 }
 
-/** The screen's handler for the volume and page keys; the last registered one wins. */
+/**
+ * Who turns pages with the volume and page keys: what was shown last, such as a list that lies
+ * over the screen; once that is gone, the screen below it again.
+ */
 object KeyTurns {
-    var target: ((forward: Boolean) -> Unit)? = null
+    private val targets = ArrayList<(forward: Boolean) -> Unit>()
+
+    /** Null when nothing on the screen has pages. */
+    val target: ((forward: Boolean) -> Unit)? get() = targets.lastOrNull()
+
+    internal fun add(target: (forward: Boolean) -> Unit) {
+        targets += target
+    }
+
+    internal fun remove(target: (forward: Boolean) -> Unit) {
+        targets.removeAll { it === target }
+    }
 }
 
 @Composable
@@ -412,8 +447,8 @@ fun KeyTurnTarget(handler: (forward: Boolean) -> Unit) {
     val current by rememberUpdatedState(handler)
     DisposableEffect(Unit) {
         val target: (Boolean) -> Unit = { current(it) }
-        KeyTurns.target = target
-        onDispose { if (KeyTurns.target === target) KeyTurns.target = null }
+        KeyTurns.add(target)
+        onDispose { KeyTurns.remove(target) }
     }
 }
 

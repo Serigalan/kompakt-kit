@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -23,6 +25,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -57,8 +60,9 @@ class HeaderAction(
 fun backAction(onBack: () -> Unit): HeaderAction = HeaderAction(Glyphs.Back, stringResource(R.string.kit_back), onClick = onBack)
 
 /**
- * Top bar as in Messages: 67 dp high, an optional action on the left, the title (25 sp black)
- * with an optional small [subtitle] below, actions on the right and a 3 dp line below.
+ * Top bar as in Messages: 67 dp high, an optional action on the left, the title (25 sp black, or
+ * 21 sp where it would be cut off) with an optional small [subtitle] below, actions on the right
+ * and a 3 dp line below.
  */
 @Composable
 fun Header(
@@ -97,13 +101,20 @@ fun Header(
                     ),
                 verticalArrangement = Arrangement.Center,
             ) {
-                TextMMD(
-                    text = title,
-                    modifier = Modifier.semantics { heading() },
-                    style = KitType.Title,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                BoxWithConstraints {
+                    // Measured rather than tried out on the screen, so that e-ink draws it once.
+                    val measurer = rememberTextMeasurer(cacheSize = 1)
+                    val fits = remember(title, constraints.maxWidth) {
+                        measurer.measure(title, KitType.Title, softWrap = false, maxLines = 1).size.width <= constraints.maxWidth
+                    }
+                    TextMMD(
+                        text = title,
+                        modifier = Modifier.semantics { heading() },
+                        style = if (fits) KitType.Title else KitType.Label,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 if (subtitle != null) {
                     TextMMD(text = subtitle, style = KitType.Caption.copy(lineHeight = 18.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
