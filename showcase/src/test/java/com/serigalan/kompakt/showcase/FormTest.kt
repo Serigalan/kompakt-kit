@@ -167,12 +167,13 @@ class FormTest {
         val heights = HashMap<Int, Int>()
         var count by mutableIntStateOf(6)
         var room by mutableIntStateOf(695)
+        var least by mutableStateOf(72.dp)
         rule.runOnUiThread {
             rule.activity.setContent {
                 KompaktTheme {
                     with(LocalDensity.current) {
                         Box(Modifier.height(room.toDp())) {
-                            PagedRows(count, state = state, rows = 6) { i ->
+                            PagedRows(count, rowHeight = least, state = state, rows = 6) { i ->
                                 Box(Modifier.fillMaxSize().onSizeChanged { heights[i] = it.height })
                             }
                         }
@@ -196,6 +197,15 @@ class FormTest {
         room = 270
         rule.waitForIdle()
         assertEquals(5, state.count)
+        // Rows of one line may be lower, and then all six fit where 56 dp would be too much.
+        room = 470
+        rule.waitForIdle()
+        assertEquals(3, state.count)
+        assertEquals(94, heights[0])
+        least = 48.dp
+        rule.waitForIdle()
+        assertEquals(3, state.count)
+        assertEquals(78, heights[0])
     }
 
     @Test fun rowsOfAllKindsAreEquallyHighAndComeAndGoBelowTheirSwitch() {

@@ -117,8 +117,9 @@ internal fun pageStarts(count: Int, height: Float, row: Float, head: Float, head
  * the kit's, with a title and a detail of one line each; a [heading] between them is a
  * [SectionHeading], which is only as high as its line of text and never ends a page.
  *
- * With [rows] a page holds exactly that many, whatever [rowHeight] says, and fewer only where the
- * keyboard leaves no room for them. A list that is shorter keeps the same height for its rows.
+ * With [rows] a page holds exactly that many, and fewer only where the keyboard leaves no room
+ * for them: a row never gets lower than 56 dp, or than [rowHeight] if that is less, as for rows
+ * of one line. A list that is shorter keeps the same height for its rows.
  *
  * Something else can lie before the first page or after the last: turning on from there calls
  * [onBefore] or [onAfter], and the arrow of the bar shows that there is more that way.
@@ -157,7 +158,7 @@ fun PagedRows(
         val heightPx = if (constraints.hasBoundedHeight) constraints.maxHeight else with(density) { (rowHeight * 6).roundToPx() }
         val minRow = with(density) {
             // Whole pixels, so that the rows asked for never add up to more than the page.
-            if (rows != null) (heightPx / rows).toFloat().coerceAtLeast(LEAST_ROW.toPx()) else rowHeight.toPx()
+            if (rows != null) (heightPx / rows).toFloat().coerceAtLeast(minOf(LEAST_ROW, rowHeight).toPx()) else rowHeight.toPx()
         }
         val headPx = with(density) { (HEADING_AROUND.toPx() + KitType.Heading.lineHeight.toPx()).roundToInt() }
         val starts = pageStarts(count, heightPx.toFloat(), minRow, headPx.toFloat(), heading)
