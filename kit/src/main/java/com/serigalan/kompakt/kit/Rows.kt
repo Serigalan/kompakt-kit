@@ -205,15 +205,20 @@ fun CheckMark(checked: Boolean) {
 
 /**
  * One choice of several, as in the Calendar: a circle on the left, filled for the chosen one,
- * whose label is also bold. With a [detail] line every label is bold.
+ * whose label is also bold. With a [detail] line every label is bold. A short text at the [end],
+ * such as a calling code, is never cut off by a long label.
  */
 @Composable
-fun ChoiceRow(label: String, selected: Boolean, onSelect: () -> Unit, detail: String? = null) {
+fun ChoiceRow(label: String, selected: Boolean, onSelect: () -> Unit, detail: String? = null, end: String? = null) {
     ListRow(
         Modifier.selectable(selected = selected, role = Role.RadioButton, interactionSource = null, indication = null, onClick = onSelect),
     ) {
         Mark { RadioMark(selected) }
         RowText(label, detail, if (selected || detail != null) KitType.Label else KitType.LabelPlain)
+        if (end != null) {
+            Spacer(Modifier.width(8.dp))
+            TextMMD(text = end, style = KitType.BodySmall, maxLines = 1)
+        }
     }
 }
 
