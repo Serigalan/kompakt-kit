@@ -2,6 +2,7 @@ package com.serigalan.kompakt.showcase
 
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -9,6 +10,8 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -113,6 +116,37 @@ class FormTest {
         headings = emptySet()
         rule.waitForIdle()
         assertEquals(3, state.count)
+    }
+
+    @Test fun allRowsOfAPageAreEquallyHigh() {
+        val state = RowPagerState()
+        val heights = HashMap<Int, Int>()
+        var count by mutableIntStateOf(12)
+        rule.runOnUiThread {
+            rule.activity.setContent {
+                KompaktTheme {
+                    // Four rows to a page, and pixels left over.
+                    with(LocalDensity.current) {
+                        Box(Modifier.height(403.toDp())) {
+                            PagedRows(count, rowHeight = 100.toDp(), state = state) { i ->
+                                Box(Modifier.fillMaxSize().onSizeChanged { heights[i] = it.height })
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        // A page is filled, and none of its rows is more than a pixel higher than another.
+        assertEquals(listOf(100, 101, 101, 101), (0..3).map { heights[it] })
+        // The last page leaves the pixels free, and so does the only one.
+        rule.runOnUiThread { state.showRow(8) }
+        rule.waitForIdle()
+        assertEquals(List(4) { 100 }, (8..11).map { heights[it] })
+        heights.clear()
+        count = 4
+        rule.waitForIdle()
+        assertEquals(List(4) { 100 }, (0..3).map { heights[it] })
     }
 
     @Test fun turningOnFromTheEndsOpensWhatLiesBeyond() {

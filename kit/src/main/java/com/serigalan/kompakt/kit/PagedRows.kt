@@ -174,12 +174,12 @@ fun PagedRows(
                     val full = room / rows
                     val usual = heightPx / (heightPx / minRow).toInt().coerceAtLeast(1)
                     val rowPx = if (page == pages - 1) minOf(full, usual) else full
+                    // The pixels left over by the division go to the last rows, one each, so that none
+                    // looks higher than the others. On the last page they stay free.
+                    val rest = if (page == pages - 1) 0 else room - full * rows
+                    var left = rows
                     for (index in first until end) {
-                        val px = when {
-                            heading(index) -> headPx
-                            rowPx == full && index == end - 1 -> room - full * (rows - 1)
-                            else -> rowPx
-                        }
+                        val px = if (heading(index)) headPx else if (left-- <= rest) rowPx + 1 else rowPx
                         key(key(index)) {
                             Box(Modifier.fillMaxWidth().heightPx(px)) { row(index) }
                         }
