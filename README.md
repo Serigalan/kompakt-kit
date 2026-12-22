@@ -30,7 +30,7 @@ now, or that a field is still empty.
 | Part | What it does |
 | --- | --- |
 | `KompaktTheme`, `KitType` | MMD theme and the type scale of Messages (Lato, 15 to 36 sp), black and white with one grey |
-| `PagedRows`, `RowPagerState` | A list of like rows a page at a time, stretched so that every page is exactly full; only the rows of the page shown are built, so it suits long lists, with headings between them if need be |
+| `PagedRows`, `RowPagerState` | A list of like rows a page at a time, stretched so that every page is exactly full; only the rows of the page shown are built, so it suits long lists, with headings between them if need be; turning on from the first or last page can open something else |
 | `PagedList`, `Paged`, `PagedState`, `rememberPagedState` | Lays mixed content out on whole pages: no scrolling, no cut lines; in a form the page of the field being edited stays in view above the keyboard |
 | `PageBar`, `PageKeys`, `VolumeKeys` | The page bar (shown only when there is more than one page); volume keys and D-pad turn pages, music keeps its volume keys |
 | `AppFrame`, `NavStack` | Screen frame with the message bar and sheets, and a back stack |
@@ -45,7 +45,7 @@ now, or that a field is still empty.
 | `DatePicker`, `MonthSteppers`, `MonthGrid`, `TimePicker` | A month with today and the chosen day, optionally with event dots, month and year between arrows; a time set with arrows or typed in |
 | `monthTitle`, `dayTitle`, `firstDayOfWeek` | Dates in the language of the interface |
 | `PageText`, `typeset`, `appendLink` | Justified, hyphenated text with dashed links that fits the pages |
-| `Glyphs` | 44 line icons on a 24 grid |
+| `Glyphs` | 45 line icons on a 24 grid |
 | `AppLanguage` | Lets an app use another language than the phone |
 
 Texts of the kit are in English and German.

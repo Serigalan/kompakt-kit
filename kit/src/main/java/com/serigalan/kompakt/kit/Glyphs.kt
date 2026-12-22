@@ -124,6 +124,12 @@ object Glyphs {
     val Message = glyph {
         moveTo(4f, 5f); lineTo(20f, 5f); lineTo(20f, 16f); lineTo(10f, 16f); lineTo(6f, 19.5f); lineTo(6f, 16f); lineTo(4f, 16f); close()
     }
+    /** The speech bubble with the dot of an unread conversation at its corner. */
+    val Unread = glyph {
+        moveTo(12.5f, 5f); lineTo(4f, 5f); lineTo(4f, 16f); lineTo(6f, 16f); lineTo(6f, 19.5f); lineTo(10f, 16f); lineTo(20f, 16f); lineTo(20f, 11.5f)
+        ring(18.5f, 6f, 2.1f)
+        ring(18.5f, 6f, 0.8f)
+    }
     /** Paper plane pointing right. */
     val Send = glyph {
         moveTo(3.5f, 4.5f); lineTo(20.5f, 12f); lineTo(3.5f, 19.5f); lineTo(6.5f, 12f); close()
@@ -241,7 +247,7 @@ object Glyphs {
             "MicOff" to MicOff, "Speaker" to Speaker, "Headset" to Headset, "Bluetooth" to Bluetooth,
             "Play" to Play, "Stop" to Stop, "File" to File, "Picture" to Picture,
             "Overview" to Overview, "Download" to Download, "Downloaded" to Downloaded,
-            "Place" to Place,
+            "Place" to Place, "Unread" to Unread,
         )
     }
 

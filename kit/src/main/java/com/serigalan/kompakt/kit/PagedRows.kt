@@ -16,6 +16,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -111,6 +113,9 @@ internal fun pageStarts(count: Int, height: Float, row: Float, head: Float, head
  * Only the rows of the current page are built, so it suits long lists. The rows can be any of
  * the kit's, with a title and a detail of one line each; a [heading] between them is a
  * [SectionHeading], which is only as high as its line of text and never ends a page.
+ *
+ * Something else can lie before the first page or after the last: turning on from there calls
+ * [onBefore] or [onAfter], and the arrow of the bar shows that there is more that way.
  */
 @Composable
 fun PagedRows(
@@ -120,9 +125,25 @@ fun PagedRows(
     state: RowPagerState = rememberRowPagerState(),
     key: (Int) -> Any = { it },
     heading: (Int) -> Boolean = { false },
+    onBefore: (() -> Unit)? = null,
+    onAfter: (() -> Unit)? = null,
     row: @Composable (index: Int) -> Unit,
 ) {
-    KeyTurnTarget { state.turn(it) }
+    val before by rememberUpdatedState(onBefore)
+    val after by rememberUpdatedState(onAfter)
+    val pager = remember(state) {
+        object : Pager by state {
+            override val canBack get() = state.canBack || before != null
+            override val canForward get() = state.canForward || after != null
+            override fun turn(forward: Boolean): Boolean {
+                if (state.turn(forward)) return true
+                val beyond = (if (forward) after else before) ?: return false
+                beyond()
+                return true
+            }
+        }
+    }
+    KeyTurnTarget { pager.turn(it) }
     BoxWithConstraints(modifier.fillMaxSize()) {
         val density = LocalDensity.current
         // Worked out in pixels, so that the rows of a page are exactly as high as the list.
@@ -140,7 +161,7 @@ fun PagedRows(
                 Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .pointerInput(state) { detectPageSwipes { state.turn(it) } },
+                    .pointerInput(pager) { detectPageSwipes { pager.turn(it) } },
             ) {
                 CompositionLocalProvider(LocalBesideBar provides bar, LocalRowSlot provides true) {
                     val first = starts[page]
@@ -165,7 +186,7 @@ fun PagedRows(
                     }
                 }
             }
-            if (bar) PageBar(state)
+            if (bar) PageBar(pager)
         }
     }
 }

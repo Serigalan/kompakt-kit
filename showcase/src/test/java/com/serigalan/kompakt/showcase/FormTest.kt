@@ -16,12 +16,15 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.unit.dp
 import com.serigalan.kompakt.kit.AppFrame
 import com.serigalan.kompakt.kit.EntryRow
 import com.serigalan.kompakt.kit.HoldMessages
 import com.serigalan.kompakt.kit.InfoSheet
 import com.serigalan.kompakt.kit.InputField
+import com.serigalan.kompakt.kit.KeyTurns
 import com.serigalan.kompakt.kit.KompaktTheme
 import com.serigalan.kompakt.kit.Overlays
 import com.serigalan.kompakt.kit.PagedList
@@ -110,6 +113,42 @@ class FormTest {
         headings = emptySet()
         rule.waitForIdle()
         assertEquals(3, state.count)
+    }
+
+    @Test fun turningOnFromTheEndsOpensWhatLiesBeyond() {
+        val state = RowPagerState()
+        val opened = ArrayList<String>()
+        var more by mutableStateOf(true)
+        rule.runOnUiThread {
+            rule.activity.setContent {
+                KompaktTheme {
+                    Box(Modifier.height(410.dp)) {
+                        PagedRows(
+                            8, rowHeight = 100.dp, state = state,
+                            onBefore = if (more) ({ opened += "before" }) else null, onAfter = if (more) ({ opened += "after" }) else null,
+                        ) { EntryRow("Zeile $it") }
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        val turn = { forward: Boolean -> rule.runOnUiThread { KeyTurns.target!!(forward) }; rule.waitForIdle() }
+        turn(true)
+        assertEquals(1, state.page)
+        assertEquals(emptyList<String>(), opened)
+        turn(true)
+        turn(false)
+        assertEquals(0, state.page)
+        assertEquals(listOf("after"), opened)
+        rule.onNodeWithText("Zeile 1").performTouchInput { swipeDown() }
+        rule.waitForIdle()
+        assertEquals(listOf("after", "before"), opened)
+        // With nothing there, the ends are the ends.
+        more = false
+        rule.waitForIdle()
+        turn(false)
+        assertEquals(0, state.page)
+        assertEquals(2, opened.size)
     }
 
     @Test fun messagesWaitForWhatAsksAtTheFoot() {
