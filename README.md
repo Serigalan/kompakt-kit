@@ -40,7 +40,7 @@ now, or that a field is still empty.
 | `PrimaryButton`, `SecondaryButton`, `GlyphButton`, `WideButton`, `StepBar` | Buttons in three sizes (56, 48, 36 dp); grey when they cannot be used |
 | `TopTabs` | Tabs inside a screen, underlined |
 | `InputField`, `SearchPill` | Text fields with a label and an underline, also for passwords, and a round search field |
-| `LocalOverlays`, `ConfirmSheet`, `InfoSheet`, `BottomSheet` | Bottom sheets that ask or tell, and a black message bar at the foot with an optional action such as Undo |
+| `LocalOverlays`, `ConfirmSheet`, `InfoSheet`, `BottomSheet`, `HoldMessages` | Bottom sheets that ask or tell, and a black message bar at the foot with an optional action such as Undo, which waits until sheets and other questions at the foot are gone |
 | `EmptyState` | One line that says why a list is empty and where to start |
 | `DatePicker`, `MonthSteppers`, `MonthGrid`, `TimePicker` | A month with today and the chosen day, optionally with event dots, month and year between arrows; a time set with arrows or typed in |
 | `monthTitle`, `dayTitle`, `firstDayOfWeek` | Dates in the language of the interface |

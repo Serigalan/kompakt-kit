@@ -17,9 +17,13 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.unit.dp
+import com.serigalan.kompakt.kit.AppFrame
 import com.serigalan.kompakt.kit.EntryRow
+import com.serigalan.kompakt.kit.HoldMessages
+import com.serigalan.kompakt.kit.InfoSheet
 import com.serigalan.kompakt.kit.InputField
 import com.serigalan.kompakt.kit.KompaktTheme
+import com.serigalan.kompakt.kit.Overlays
 import com.serigalan.kompakt.kit.PagedList
 import com.serigalan.kompakt.kit.PagedRows
 import com.serigalan.kompakt.kit.PagedState
@@ -106,5 +110,31 @@ class FormTest {
         headings = emptySet()
         rule.waitForIdle()
         assertEquals(3, state.count)
+    }
+
+    @Test fun messagesWaitForWhatAsksAtTheFoot() {
+        val overlays = Overlays()
+        var asking by mutableStateOf(true)
+        rule.runOnUiThread {
+            rule.activity.setContent { KompaktTheme { AppFrame(overlays = overlays) { if (asking) HoldMessages() } } }
+        }
+        rule.waitForIdle()
+        rule.runOnUiThread { overlays.tell("Eins"); overlays.tell("Zwei"); overlays.tell("Dazu", waits = false) }
+        rule.waitForIdle()
+        // Only what is about the question itself is shown beside it.
+        rule.onNodeWithText("Dazu").assertExists().performClick()
+        rule.onNodeWithText("Eins").assertDoesNotExist()
+        rule.runOnUiThread { asking = false; overlays.show { InfoSheet("Frage", null, overlays::dismiss) } }
+        rule.waitForIdle()
+        rule.onNodeWithText("Eins").assertDoesNotExist()
+        rule.runOnUiThread { overlays.dismiss() }
+        rule.waitForIdle()
+        // Then one after the other.
+        rule.onNodeWithText("Eins").assertExists()
+        rule.onNodeWithText("Zwei").assertDoesNotExist()
+        rule.mainClock.advanceTimeBy(4_100)
+        rule.waitForIdle()
+        rule.onNodeWithText("Eins").assertDoesNotExist()
+        rule.onNodeWithText("Zwei").assertExists()
     }
 }

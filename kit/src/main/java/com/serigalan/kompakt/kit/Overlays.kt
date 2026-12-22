@@ -14,9 +14,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -46,8 +49,13 @@ import kotlinx.coroutines.delay
 class Overlays {
     internal var sheet by mutableStateOf<(@Composable () -> Unit)?>(null)
         private set
-    internal var message by mutableStateOf<Message?>(null)
+    private val messages = mutableStateListOf<Message>()
+    private var holds by mutableIntStateOf(0)
     private var serial = 0
+
+    /** The message to be seen now: none under a sheet, and none that waits while something [holds] it. */
+    internal val message: Message?
+        get() = if (sheet != null) null else messages.firstOrNull { holds == 0 || !it.waits }
 
     val sheetShown: Boolean get() = sheet != null
 
@@ -59,15 +67,43 @@ class Overlays {
         sheet = null
     }
 
-    /** Shows [text] at the foot of the screen for a few seconds, with an optional action. */
-    fun tell(text: String, action: String? = null, onAction: (() -> Unit)? = null) {
-        message = Message(text, action, onAction, ++serial)
+    /**
+     * Shows [text] at the foot of the screen for a few seconds, with an optional action, in place
+     * of the message shown there. While a sheet is open or the screen has a [HoldMessages], it
+     * comes after that. With [waits] false it only waits for sheets: for a message about the very
+     * thing that holds the others back.
+     */
+    fun tell(text: String, action: String? = null, waits: Boolean = true, onAction: (() -> Unit)? = null) {
+        val new = Message(text, action, onAction, waits, ++serial)
+        val shown = messages.indexOf(message)
+        if (shown >= 0 && (holds == 0 || !waits)) messages[shown] = new else messages += new
     }
 
-    internal class Message(val text: String, val action: String?, val onAction: (() -> Unit)?, val serial: Int)
+    internal fun done(message: Message) {
+        messages -= message
+    }
+
+    internal fun hold(on: Boolean) {
+        holds += if (on) 1 else -1
+    }
+
+    internal class Message(val text: String, val action: String?, val onAction: (() -> Unit)?, val waits: Boolean, val serial: Int)
 }
 
 val LocalOverlays = staticCompositionLocalOf<Overlays> { error("No AppFrame around this screen") }
+
+/**
+ * Belongs beside something at the foot of a screen that waits for an answer, such as a question
+ * with its buttons: messages, which would cover it, are shown once it is gone.
+ */
+@Composable
+fun HoldMessages() {
+    val overlays = LocalOverlays.current
+    DisposableEffect(overlays) {
+        overlays.hold(true)
+        onDispose { overlays.hold(false) }
+    }
+}
 
 /**
  * Panel that comes up from the bottom, as Messages' dialogs do: white, with a 3 dp line on top.
@@ -155,20 +191,21 @@ fun InfoSheet(title: String, text: String?, onClose: () -> Unit, icon: ImageVect
 
 /**
  * The message of [Overlays.tell], as in Messages: white on black at the foot of the screen, gone after
- * 4 seconds or with a tap. It lies over the screen, so that no list has to be laid out again.
+ * 4 seconds or with a tap. It lies over the screen, so that no list has to be laid out again,
+ * and never over a question: the 4 seconds start once it can be seen.
  */
 @Composable
 internal fun MessageBar(overlays: Overlays, modifier: Modifier = Modifier) {
     val message = overlays.message ?: return
     LaunchedEffect(message.serial) {
         delay(4_000)
-        if (overlays.message === message) overlays.message = null
+        overlays.done(message)
     }
     Row(
         modifier
             .fillMaxWidth()
             .background(Ink)
-            .clickable(interactionSource = null, indication = null) { if (overlays.message === message) overlays.message = null }
+            .clickable(interactionSource = null, indication = null) { overlays.done(message) }
             .semantics { liveRegion = LiveRegionMode.Polite }
             .padding(start = 16.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -185,7 +222,7 @@ internal fun MessageBar(overlays: Overlays, modifier: Modifier = Modifier) {
                 text = action,
                 modifier = Modifier
                     .clickable(role = Role.Button, interactionSource = null, indication = null) {
-                        overlays.message = null
+                        overlays.done(message)
                         message.onAction?.invoke()
                     }
                     .padding(horizontal = 8.dp, vertical = 16.dp),

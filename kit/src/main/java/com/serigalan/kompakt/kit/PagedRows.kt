@@ -25,6 +25,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 
 /** The page of a [PagedRows] list; it outlives the screen when remembered with [rememberRowPagerState]. */
 @Stable
@@ -76,18 +77,26 @@ fun rememberRowPagerState(start: Int = 0): RowPagerState =
 /** True inside a row of [PagedRows], which has its height given: [ListRow] and [SectionHeading] then fill it. */
 internal val LocalRowSlot = compositionLocalOf { false }
 
-/** The first row of every page of [count] rows: [perPage] to a page, and none ending with a [heading]. */
-internal fun pageStarts(count: Int, perPage: Int, heading: (Int) -> Boolean): IntArray {
+/**
+ * The first row of every page of [count] rows, with as many to a page as [height] has room for:
+ * a row takes at least [row], a [heading] takes [head], and no page ends with a heading.
+ */
+internal fun pageStarts(count: Int, height: Float, row: Float, head: Float, heading: (Int) -> Boolean): IntArray {
     val starts = arrayListOf(0)
-    var next = perPage
-    while (next < count) {
+    fun own(i: Int) = if (heading(i)) head else row
+    var used = 0f
+    for (i in 0 until count) {
         val first = starts.last()
-        var end = next
-        while (end - 1 > first && heading(end - 1)) end--
-        // Nothing but headings on the page: then they stay.
-        if (end - 1 == first && heading(first)) end = next
-        starts += end
-        next = end + perPage
+        if (i > first && used + own(i) > height) {
+            var end = i
+            while (end - 1 > first && heading(end - 1)) end--
+            // Nothing but headings on the page: then they stay.
+            if (end - 1 == first && heading(first)) end = i
+            starts += end
+            used = 0f
+            for (moved in end until i) used += own(moved)
+        }
+        used += own(i)
     }
     return starts.toIntArray()
 }
@@ -100,8 +109,8 @@ internal fun pageStarts(count: Int, perPage: Int, heading: (Int) -> Boolean): In
  * is more than one page, and the rows then run up to it.
  *
  * Only the rows of the current page are built, so it suits long lists. The rows can be any of
- * the kit's, with a title and a detail of one line each; a [heading] between them, such as a
- * [SectionHeading], never ends a page.
+ * the kit's, with a title and a detail of one line each; a [heading] between them is a
+ * [SectionHeading], which is only as high as its line of text and never ends a page.
  */
 @Composable
 fun PagedRows(
@@ -118,10 +127,9 @@ fun PagedRows(
         val density = LocalDensity.current
         // Worked out in pixels, so that the rows of a page are exactly as high as the list.
         val heightPx = if (constraints.hasBoundedHeight) constraints.maxHeight else with(density) { (rowHeight * 6).roundToPx() }
-        val perPage = (heightPx / with(density) { rowHeight.toPx() }).toInt().coerceAtLeast(1)
-        val rowPx = heightPx / perPage
-        val lastRowPx = heightPx - rowPx * (perPage - 1)
-        val starts = pageStarts(count, perPage, heading)
+        val minRow = with(density) { rowHeight.toPx() }
+        val headPx = with(density) { (HEADING_AROUND.toPx() + KitType.Heading.lineHeight.toPx()).roundToInt() }
+        val starts = pageStarts(count, heightPx.toFloat(), minRow, headPx.toFloat(), heading)
         val pages = starts.size
         val wanted = state.wanted
         val page = if (wanted == null) state.page.coerceIn(0, pages - 1) else starts.indexOfLast { it <= wanted }.coerceAtLeast(0)
@@ -137,10 +145,20 @@ fun PagedRows(
                 CompositionLocalProvider(LocalBesideBar provides bar, LocalRowSlot provides true) {
                     val first = starts[page]
                     val end = if (page + 1 < pages) starts[page + 1] else count
-                    for (slot in 0 until perPage) {
-                        val index = first + slot
-                        if (index >= end) break
-                        val px = if (slot == perPage - 1) lastRowPx else rowPx
+                    val headings = (first until end).count(heading)
+                    val rows = (end - first - headings).coerceAtLeast(1)
+                    // The rows share what the headings leave. A last page that is not full keeps
+                    // the height rows have on a page without headings.
+                    val room = (heightPx - headings * headPx).coerceAtLeast(rows)
+                    val full = room / rows
+                    val usual = heightPx / (heightPx / minRow).toInt().coerceAtLeast(1)
+                    val rowPx = if (page == pages - 1) minOf(full, usual) else full
+                    for (index in first until end) {
+                        val px = when {
+                            heading(index) -> headPx
+                            rowPx == full && index == end - 1 -> room - full * (rows - 1)
+                            else -> rowPx
+                        }
                         key(key(index)) {
                             Box(Modifier.fillMaxWidth().heightPx(px)) { row(index) }
                         }

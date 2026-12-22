@@ -65,11 +65,14 @@ class PaginationTest {
     }
 
     @Test fun rowsArePagedAndAHeadingNeverEndsAPage() {
-        assertArrayEquals(intArrayOf(0), pageStarts(0, 4) { false })
-        assertArrayEquals(intArrayOf(0), pageStarts(4, 4) { false })
-        assertArrayEquals(intArrayOf(0, 4, 8), pageStarts(9, 4) { false })
-        assertArrayEquals(intArrayOf(0, 3, 7), pageStarts(9, 4) { it == 3 })
-        assertArrayEquals(intArrayOf(0, 1, 2), pageStarts(3, 1) { true })
+        fun starts(count: Int, height: Int, head: Int = 10, heading: (Int) -> Boolean) = pageStarts(count, height.toFloat(), 10f, head.toFloat(), heading)
+        assertArrayEquals(intArrayOf(0), starts(0, 40) { false })
+        assertArrayEquals(intArrayOf(0), starts(4, 40) { false })
+        assertArrayEquals(intArrayOf(0, 4, 8), starts(9, 49) { false })
+        assertArrayEquals(intArrayOf(0, 3, 7), starts(9, 40) { it == 3 })
+        assertArrayEquals(intArrayOf(0, 1, 2), starts(3, 10) { true })
+        // A low heading leaves room for the rows: two of 5 and three of 10 on the first page.
+        assertArrayEquals(intArrayOf(0, 5), starts(8, 40, head = 5) { it == 0 || it == 3 })
     }
 
     @Test fun tallItemGetsItsOwnPage() {

@@ -234,6 +234,13 @@ fun CheckRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit, detai
     }
 }
 
+private val HEADING_ABOVE = 16.dp
+private val HEADING_BELOW = 4.dp
+private val HEADING_RULE = 2.dp
+
+/** What a [SectionHeading] takes besides its line of text. */
+internal val HEADING_AROUND = HEADING_ABOVE + HEADING_BELOW + HEADING_RULE
+
 /** The name of a group of rows, with a 2 dp line below; it stays on the page of the row after it. */
 @Composable
 fun SectionHeading(text: String) {
@@ -243,15 +250,15 @@ fun SectionHeading(text: String) {
         Modifier
             .pagedItem(heading = true, before = 0.dp)
             .then(if (slot) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
-            .padding(start = 16.dp, end = end, top = 16.dp),
+            .padding(start = 16.dp, end = end, top = HEADING_ABOVE),
         verticalArrangement = Arrangement.Bottom,
     ) {
         TextMMD(
             text = text,
-            modifier = Modifier.padding(bottom = 4.dp).semantics { heading() },
+            modifier = Modifier.padding(bottom = HEADING_BELOW).semantics { heading() },
             style = KitType.Heading,
         )
-        Rule(thickness = 2.dp)
+        Rule(thickness = HEADING_RULE)
     }
 }
 
