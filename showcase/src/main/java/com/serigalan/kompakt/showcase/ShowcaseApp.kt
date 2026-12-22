@@ -46,7 +46,8 @@ enum class Section(@StringRes val title: Int) {
 class Demo {
     /** Conversations of the list screen; null until they are read from the resources. */
     var conversations by mutableStateOf<List<Conversation>?>(null)
-    var reminder by mutableIntStateOf(3)
+    var remind by mutableStateOf(true)
+    var reminder by mutableIntStateOf(2)
     var date by mutableStateOf<LocalDate>(LocalDate.now().plusDays(3))
     var minute by mutableIntStateOf(9 * 60 + 30)
     var sync by mutableStateOf(true)

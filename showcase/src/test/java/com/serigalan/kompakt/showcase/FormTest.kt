@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -22,19 +23,24 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.unit.dp
+import com.serigalan.kompakt.kit.ActionRow
 import com.serigalan.kompakt.kit.AppFrame
+import com.serigalan.kompakt.kit.ChoiceRow
 import com.serigalan.kompakt.kit.EntryRow
 import com.serigalan.kompakt.kit.HoldMessages
 import com.serigalan.kompakt.kit.InfoSheet
 import com.serigalan.kompakt.kit.InputField
 import com.serigalan.kompakt.kit.KeyTurns
 import com.serigalan.kompakt.kit.KompaktTheme
+import com.serigalan.kompakt.kit.MenuRow
 import com.serigalan.kompakt.kit.Overlays
 import com.serigalan.kompakt.kit.PagedList
 import com.serigalan.kompakt.kit.PagedRows
 import com.serigalan.kompakt.kit.PagedState
+import com.serigalan.kompakt.kit.RowList
 import com.serigalan.kompakt.kit.RowPagerState
 import com.serigalan.kompakt.kit.SectionHeading
+import com.serigalan.kompakt.kit.SwitchRow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -147,6 +153,41 @@ class FormTest {
         count = 4
         rule.waitForIdle()
         assertEquals(List(4) { 100 }, (0..3).map { heights[it] })
+    }
+
+    @Test fun rowsOfAllKindsAreEquallyHighAndComeAndGoBelowTheirSwitch() {
+        var on by mutableStateOf(false)
+        rule.runOnUiThread {
+            rule.activity.setContent {
+                KompaktTheme {
+                    Box(Modifier.height(463.dp)) {
+                        RowList {
+                            row("way") { MenuRow("Ton", {}, "Standard") }
+                            row("plain") { MenuRow("Profil", {}) }
+                            row("switch") { SwitchRow("Verschwindende Nachrichten nach einiger Zeit", on, { on = it }) }
+                            if (on) row("time") { MenuRow("Dauer", {}, "4 Wochen") }
+                            row("choice") { ChoiceRow("Leicht", true, {}) }
+                            heading("more") { "Mehr" }
+                            row("action") { ActionRow("Löschen", {}) }
+                        }
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        fun rows() = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes().map { it.boundsInRoot }
+        val before = rows()
+        assertEquals(5, before.size)
+        assertEquals(before.toString(), 1, before.map { it.height }.toSet().size)
+        rule.onNodeWithText("Verschwindende", substring = true).performClick()
+        rule.waitForIdle()
+        val after = rows()
+        assertEquals(6, after.size)
+        assertEquals(before.map { it.height }.toSet(), after.map { it.height }.toSet())
+        // What lies above has not moved, and the new row is right below the switch.
+        assertEquals(before.take(3), after.take(3))
+        rule.onNodeWithText("Dauer").assertExists()
+        assertEquals(before[3], after[3])
     }
 
     @Test fun turningOnFromTheEndsOpensWhatLiesBeyond() {

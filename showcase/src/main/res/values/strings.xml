@@ -78,6 +78,9 @@
     <string name="wifi_only">Only on Wi-Fi</string>
     <string name="sounds">Sounds</string>
     <string name="reminder">Reminder</string>
+    <string name="remind">Remind me</string>
+    <string name="remind_when">When</string>
+    <string name="off">Off</string>
     <string name="view">Sort</string>
     <string name="notify">Notify about</string>
 
@@ -126,7 +129,6 @@
     <string name="volume_off">Change the volume</string>
 
     <string-array name="reminders">
-        <item>None</item>
         <item>At start</item>
         <item>5 min before</item>
         <item>10 min before</item>

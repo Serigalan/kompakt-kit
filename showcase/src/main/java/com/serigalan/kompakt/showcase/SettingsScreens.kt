@@ -50,6 +50,7 @@ import com.serigalan.kompakt.kit.NavStack
 import com.serigalan.kompakt.kit.PageText
 import com.serigalan.kompakt.kit.PagedList
 import com.serigalan.kompakt.kit.PrimaryButton
+import com.serigalan.kompakt.kit.RowList
 import com.serigalan.kompakt.kit.SearchPill
 import com.serigalan.kompakt.kit.SecondaryButton
 import com.serigalan.kompakt.kit.SectionHeading
@@ -85,7 +86,7 @@ fun SectionScreen(nav: NavStack<Screen>, settings: Settings, demo: Demo, section
         Header(title = stringResource(section.title), left = backAction { nav.back() })
         val state = rememberPagedState(section)
         when (section) {
-            Section.CONTROLS -> PagedList(state, inset = false) { Controls(nav, demo) }
+            Section.CONTROLS -> Controls(nav, demo)
             Section.BUTTONS -> PagedList(state) { Buttons() }
             Section.INPUT -> PagedList(state, inset = false) { Inputs(demo) }
             Section.DIALOGS -> PagedList(state) { Dialogs() }
@@ -122,32 +123,35 @@ private fun Picker(nav: NavStack<Screen>, demo: Demo, section: Section) {
 
 @Composable
 private fun Controls(nav: NavStack<Screen>, demo: Demo) {
-    SwitchRow(stringResource(R.string.sync), demo.sync, onChange = { demo.sync = it }, detail = stringResource(R.string.sync_detail))
-    SwitchRow(stringResource(R.string.wifi_only), demo.wifiOnly, onChange = { demo.wifiOnly = it }, enabled = demo.sync)
-    SwitchRow(stringResource(R.string.sounds), demo.sounds, onChange = { demo.sounds = it })
     val reminders = stringArrayResource(R.array.reminders)
-    MenuRow(stringResource(R.string.reminder), onClick = { nav.open(Screen.Reminder) }, detail = reminders[demo.reminder])
-    SectionHeading(stringResource(R.string.view))
-    stringArrayResource(R.array.views).forEachIndexed { i, label ->
-        ChoiceRow(label, demo.view == i, onSelect = { demo.view = i })
-    }
-    SectionHeading(stringResource(R.string.notify))
-    stringArrayResource(R.array.notify).forEachIndexed { i, label ->
-        CheckRow(label, demo.notify[i], onChange = { demo.notify[i] = it })
+    val views = stringArrayResource(R.array.views)
+    val notify = stringArrayResource(R.array.notify)
+    RowList {
+        row("sync") { SwitchRow(stringResource(R.string.sync), demo.sync, onChange = { demo.sync = it }, detail = stringResource(R.string.sync_detail)) }
+        row("wifi") { SwitchRow(stringResource(R.string.wifi_only), demo.wifiOnly, onChange = { demo.wifiOnly = it }, enabled = demo.sync) }
+        row("sounds") { SwitchRow(stringResource(R.string.sounds), demo.sounds, onChange = { demo.sounds = it }) }
+        row("reminder") {
+            val set = if (demo.remind) reminders[demo.reminder] else stringResource(R.string.off)
+            MenuRow(stringResource(R.string.reminder), onClick = { nav.open(Screen.Reminder) }, detail = set)
+        }
+        heading("views") { stringResource(R.string.view) }
+        views.forEachIndexed { i, label -> row(label) { ChoiceRow(label, demo.view == i, onSelect = { demo.view = i }) } }
+        heading("notify") { stringResource(R.string.notify) }
+        notify.forEachIndexed { i, label -> row(label) { CheckRow(label, demo.notify[i], onChange = { demo.notify[i] = it }) } }
     }
 }
 
+/** A switch, and what it takes only while it is on. */
 @Composable
 fun ReminderScreen(nav: NavStack<Screen>, demo: Demo) {
+    val reminders = stringArrayResource(R.array.reminders)
     Column(Modifier.fillMaxSize()) {
         Header(title = stringResource(R.string.reminder), left = backAction { nav.back() })
-        val state = rememberPagedState()
-        PagedList(state, inset = false) {
-            stringArrayResource(R.array.reminders).forEachIndexed { i, label ->
-                ChoiceRow(label, demo.reminder == i, onSelect = {
-                    demo.reminder = i
-                    nav.back()
-                })
+        RowList {
+            row("remind") { SwitchRow(stringResource(R.string.remind), demo.remind, onChange = { demo.remind = it }) }
+            if (demo.remind) {
+                heading("when") { stringResource(R.string.remind_when) }
+                reminders.forEachIndexed { i, label -> row(label) { ChoiceRow(label, demo.reminder == i, onSelect = { demo.reminder = i }) } }
             }
         }
     }
