@@ -39,14 +39,16 @@ now, or that a field is still empty.
 | `ConversationRow`, `FolderRow`, `StatusLine` | The conversation list of Sotto: unread dot and bold line, a solid rule after pinned rows, the archive as last row, the connection state at the foot |
 | `ListRow`, `EntryRow`, `MenuRow`, `ActionRow`, `SwitchRow`, `ChoiceRow`, `CheckRow`, `TimeRow`, `RemovableRow`, `SectionHeading`, `RadioMark`, `CheckMark` | Rows with dotted dividers; choices have a circle or a box on the left and are bold when chosen |
 | `PrimaryButton`, `SecondaryButton`, `GlyphButton`, `WideButton`, `StepBar` | Buttons in three sizes (56, 48, 36 dp); grey when they cannot be used |
+| `rowEnd`, `Modifier.acrossPage` | The margins of the rows, for what an app puts between them itself, such as a button across the page |
 | `TopTabs` | Tabs inside a screen, underlined |
-| `InputField`, `SearchPill` | Text fields with a label and an underline, also for passwords, and a round search field |
+| `InputField`, `InputRow`, `SearchPill` | Text fields with a label and an underline, also for passwords, and a round search field; long text can go on below instead of being cut at the edge, short fields can stand side by side, and a field can start with the cursor in it |
+| `rememberAsk` | A question with two answers in one call: `ask("Delete draft?", "Delete") { … }` |
 | `LocalOverlays`, `ConfirmSheet`, `InfoSheet`, `BottomSheet`, `HoldMessages` | Bottom sheets that ask or tell, and a black message bar at the foot with an optional action such as Undo, which waits until sheets and other questions at the foot are gone |
 | `EmptyState` | One line that says why a list is empty and where to start |
 | `DatePicker`, `MonthSteppers`, `MonthGrid`, `TimePicker` | A month with today and the chosen day, optionally with event dots, month and year between arrows; a time set with arrows or typed in |
 | `monthTitle`, `dayTitle`, `firstDayOfWeek` | Dates in the language of the interface |
 | `PageText`, `typeset`, `appendLink` | Justified, hyphenated text with dashed links that fits the pages |
-| `Glyphs` | 45 line icons on a 24 grid |
+| `Glyphs` | 46 line icons on a 24 grid |
 | `AppLanguage` | Lets an app use another language than the phone |
 
 Texts of the kit are in English and German.

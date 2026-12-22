@@ -102,6 +102,9 @@
     <string name="name_hint">First and last name</string>
     <string name="phone">Phone</string>
     <string name="phone_hint">+44 …</string>
+    <string name="mail">E-mail</string>
+    <string name="postcode">Postcode</string>
+    <string name="city">City</string>
     <string name="note">Note</string>
     <string name="note_hint">Anything else</string>
 

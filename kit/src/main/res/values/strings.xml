@@ -4,6 +4,7 @@
     <string name="kit_page_next">Next page</string>
     <string name="kit_back">Back</string>
     <string name="kit_close">Close</string>
+    <string name="kit_cancel">Cancel</string>
     <string name="kit_month_previous">Previous month</string>
     <string name="kit_month_next">Next month</string>
     <string name="kit_year_previous">Previous year</string>

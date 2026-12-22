@@ -57,6 +57,9 @@ class Demo {
     val notify = mutableStateListOf(true, true, false)
     var name by mutableStateOf("")
     var phone by mutableStateOf("")
+    var mail by mutableStateOf("ada.lovelace@analytical-engine.example")
+    var postcode by mutableStateOf("")
+    var city by mutableStateOf("")
     var note by mutableStateOf("")
     var query by mutableStateOf("")
     /** The status line under the conversation list, until it is tapped. */

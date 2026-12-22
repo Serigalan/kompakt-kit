@@ -14,7 +14,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mudita.mmd.components.text.TextMMD
 import com.serigalan.kompakt.kit.ActionRow
-import com.serigalan.kompakt.kit.ConfirmSheet
 import com.serigalan.kompakt.kit.ConversationRow
 import com.serigalan.kompakt.kit.EmptyState
 import com.serigalan.kompakt.kit.FolderRow
@@ -31,6 +30,7 @@ import com.serigalan.kompakt.kit.SectionHeading
 import com.serigalan.kompakt.kit.StatusLine
 import com.serigalan.kompakt.kit.backAction
 import com.serigalan.kompakt.kit.pagedItem
+import com.serigalan.kompakt.kit.rememberAsk
 import com.serigalan.kompakt.kit.rememberPagedState
 
 data class Conversation(
@@ -134,6 +134,7 @@ fun ChatsScreen(nav: NavStack<Screen>, demo: Demo, archive: Boolean = false) {
 @Composable
 fun ChatActionsScreen(nav: NavStack<Screen>, demo: Demo, id: Int) {
     val overlays = LocalOverlays.current
+    val ask = rememberAsk()
     val context = LocalContext.current
     val chat = demo.chats(context).firstOrNull { it.id == id }
     if (chat == null) {
@@ -144,7 +145,6 @@ fun ChatActionsScreen(nav: NavStack<Screen>, demo: Demo, id: Int) {
     val delete = stringResource(R.string.delete)
     val deleteTitle = stringResource(R.string.delete_title)
     val deleteText = stringResource(R.string.delete_text, chat.name)
-    val cancel = stringResource(R.string.cancel)
     Column(Modifier.fillMaxSize()) {
         Header(title = chat.name, left = backAction { nav.back() })
         PagedList(rememberPagedState(), inset = false) {
@@ -164,21 +164,11 @@ fun ChatActionsScreen(nav: NavStack<Screen>, demo: Demo, id: Int) {
                 overlays.tell(context.getString(if (chat.archived) R.string.unarchived_one else R.string.archived_one, chat.name))
             })
             ActionRow(delete, onClick = {
-                overlays.show {
-                    ConfirmSheet(
-                        title = deleteTitle,
-                        text = deleteText,
-                        confirm = delete,
-                        onConfirm = {
-                            overlays.dismiss()
-                            val before = demo.conversations
-                            demo.conversations = before?.filter { it.id != id }
-                            nav.back()
-                            overlays.tell(context.getString(R.string.deleted_one, chat.name), undo) { demo.conversations = before }
-                        },
-                        dismiss = cancel,
-                        onDismiss = { overlays.dismiss() },
-                    )
+                ask(deleteTitle, delete, deleteText) {
+                    val before = demo.conversations
+                    demo.conversations = before?.filter { it.id != id }
+                    nav.back()
+                    overlays.tell(context.getString(R.string.deleted_one, chat.name), undo) { demo.conversations = before }
                 }
             })
         }

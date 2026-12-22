@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,6 +18,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -87,6 +89,10 @@ fun SearchPill(
  * same 16 dp margin as the rows of a list. In a [Paged] form the page of the field being edited
  * stays in view when the keyboard takes its room. A [password] shows as dots. Without a [label],
  * for the only field of a page whose title says what it is, there is just the text and the line.
+ *
+ * One line of text is cut at the edge where it is too long; with [wrap] it goes on below, so that
+ * all of it can be read, such as an address. With [autoFocus] the field starts with the cursor in
+ * it, also when it lies on another page.
  */
 @Composable
 fun InputField(
@@ -105,17 +111,22 @@ fun InputField(
     enabled: Boolean = true,
     minLines: Int = if (singleLine) 1 else 3,
     textStyle: TextStyle = KitType.Body,
+    wrap: Boolean = false,
+    autoFocus: Boolean = false,
 ) {
     var focused by remember { mutableStateOf(false) }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(autoFocus) { if (autoFocus) focus.requestFocus() }
     Column(modifier.fillMaxWidth().pagedItem(before = 4.dp, editing = focused).padding(start = 16.dp, end = rowEnd(), top = 6.dp, bottom = 6.dp)) {
         if (label != null) TextMMD(text = label, style = KitType.LabelSmall.copy(fontWeight = FontWeight.Black))
         BasicTextField(
             value = value,
-            onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
+            // It is still one line of text: a break, as from the clipboard, becomes a space.
+            onValueChange = if (singleLine && wrap) ({ onValueChange(it.replace('\n', ' ')) }) else onValueChange,
+            modifier = Modifier.fillMaxWidth().focusRequester(focus).onFocusChanged { focused = it.isFocused },
             enabled = enabled,
             textStyle = if (enabled) textStyle else textStyle.copy(color = Faint),
-            singleLine = singleLine,
+            singleLine = singleLine && !wrap,
             minLines = minLines,
             cursorBrush = SolidColor(Ink),
             visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
@@ -139,5 +150,18 @@ fun InputField(
                 }
             },
         )
+    }
+}
+
+/**
+ * Short fields side by side, such as a postcode and its city, each with a `Modifier.weight`. In a
+ * [Paged] form they are one entry: their page stays in view while any of them is being edited.
+ */
+@Composable
+fun InputRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    Row(modifier.fillMaxWidth().pagedItem(before = 4.dp, editing = focused).onFocusChanged { focused = it.hasFocus }.padding(end = rowEnd())) {
+        // A field runs up to the margin of the next one, as rows run up to the page bar.
+        CompositionLocalProvider(LocalBesideBar provides true) { content() }
     }
 }

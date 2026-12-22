@@ -32,7 +32,6 @@ import com.mudita.mmd.components.text.TextMMD
 import com.serigalan.kompakt.kit.ButtonSize
 import com.serigalan.kompakt.kit.CheckRow
 import com.serigalan.kompakt.kit.ChoiceRow
-import com.serigalan.kompakt.kit.ConfirmSheet
 import com.serigalan.kompakt.kit.DatePicker
 import com.serigalan.kompakt.kit.EmptyState
 import com.serigalan.kompakt.kit.EntryRow
@@ -43,6 +42,7 @@ import com.serigalan.kompakt.kit.HeaderAction
 import com.serigalan.kompakt.kit.InfoSheet
 import com.serigalan.kompakt.kit.Ink
 import com.serigalan.kompakt.kit.InputField
+import com.serigalan.kompakt.kit.InputRow
 import com.serigalan.kompakt.kit.KitType
 import com.serigalan.kompakt.kit.LocalOverlays
 import com.serigalan.kompakt.kit.MenuRow
@@ -60,6 +60,7 @@ import com.serigalan.kompakt.kit.VolumeKeys
 import com.serigalan.kompakt.kit.WideButton
 import com.serigalan.kompakt.kit.backAction
 import com.serigalan.kompakt.kit.pagedItem
+import com.serigalan.kompakt.kit.rememberAsk
 import com.serigalan.kompakt.kit.rememberPagedState
 
 /** The page behind the settings icon, as in Messages; here it also leads to every building block. */
@@ -231,6 +232,11 @@ private fun Inputs(demo: Demo) {
         hint = stringResource(R.string.phone_hint),
         keyboardType = KeyboardType.Phone,
     )
+    InputField(stringResource(R.string.mail), demo.mail, { demo.mail = it }, keyboardType = KeyboardType.Email, wrap = true)
+    InputRow {
+        InputField(stringResource(R.string.postcode), demo.postcode, { demo.postcode = it }, Modifier.weight(0.8f), keyboardType = KeyboardType.Number)
+        InputField(stringResource(R.string.city), demo.city, { demo.city = it }, Modifier.weight(1.4f))
+    }
     InputField(
         stringResource(R.string.note),
         demo.note,
@@ -244,6 +250,7 @@ private fun Inputs(demo: Demo) {
 @Composable
 private fun Dialogs() {
     val overlays = LocalOverlays.current
+    val ask = rememberAsk()
     val done = stringResource(R.string.done)
     val undo = stringResource(R.string.undo)
     val undone = stringResource(R.string.undone)
@@ -254,11 +261,7 @@ private fun Dialogs() {
     val infoTitle = stringResource(R.string.info_title)
     val infoText = stringResource(R.string.info_text)
     Item(null) {
-        WideButton(stringResource(R.string.show_confirm), {
-            overlays.show {
-                ConfirmSheet(title, text, discard, { overlays.dismiss() }, keep, { overlays.dismiss() })
-            }
-        }, detail = stringResource(R.string.show_confirm_detail))
+        WideButton(stringResource(R.string.show_confirm), { ask(title, discard, text, dismiss = keep) { overlays.tell(done) } }, detail = stringResource(R.string.show_confirm_detail))
     }
     Item(null) {
         WideButton(stringResource(R.string.show_info), {

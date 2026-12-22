@@ -50,9 +50,13 @@ import com.mudita.mmd.components.text.TextMMD
  * runs up to the bar.
  */
 
-/** Right margin of a row: none beside the page bar, 16 dp otherwise. */
+/** Right margin of a row: none beside the page bar, 16 dp otherwise. For what an app itself puts between the rows. */
 @Composable
-internal fun rowEnd(): Dp = if (LocalBesideBar.current) 0.dp else 16.dp
+fun rowEnd(): Dp = if (LocalBesideBar.current) 0.dp else 16.dp
+
+/** For a button across a page of rows: their margins, and room above it, also where it starts a page. */
+@Composable
+fun Modifier.acrossPage(): Modifier = pagedItem(before = 0.dp).fillMaxWidth().padding(start = 16.dp, end = rowEnd(), top = 12.dp)
 
 /**
  * Entry of a list: content between the margins, at least [minHeight] high, and the dotted line

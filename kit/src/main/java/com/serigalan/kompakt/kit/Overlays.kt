@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -159,6 +160,53 @@ fun ConfirmSheet(
         SecondaryButton(dismiss, onDismiss, Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(top = 12.dp))
         Spacer(Modifier.padding(bottom = 12.dp))
     }
+}
+
+/** Questions with two answers, each asked in one call; made with [rememberAsk]. */
+class Ask internal constructor(private val overlays: Overlays, private val cancel: String) {
+    private var question: (@Composable () -> Unit)? = null
+
+    /**
+     * Asks with a [ConfirmSheet]. [confirm] names what is done, such as "Delete", and [text] what
+     * it is done to when the title does not; the other answer is "Cancel" unless [dismiss] says
+     * more, such as "Keep writing". The sheet is gone before [onConfirm] runs.
+     */
+    operator fun invoke(title: String, confirm: String, text: String? = null, dismiss: String = cancel, onConfirm: () -> Unit) {
+        val sheet: @Composable () -> Unit = {
+            ConfirmSheet(
+                title = title,
+                text = text,
+                confirm = confirm,
+                onConfirm = {
+                    withdraw()
+                    onConfirm()
+                },
+                dismiss = dismiss,
+                onDismiss = ::withdraw,
+            )
+        }
+        question = sheet
+        overlays.show(sheet)
+    }
+
+    /** Takes the question away, but nothing else that has come in its place. */
+    internal fun withdraw() {
+        if (question != null && overlays.sheet === question) overlays.dismiss()
+        question = null
+    }
+}
+
+/**
+ * For asking before something that cannot be taken back: `ask("Delete draft?", "Delete") { … }`.
+ * A question goes away with the screen that asked it, as when a call comes in.
+ */
+@Composable
+fun rememberAsk(): Ask {
+    val overlays = LocalOverlays.current
+    val cancel = stringResource(R.string.kit_cancel)
+    val ask = remember(overlays, cancel) { Ask(overlays, cancel) }
+    DisposableEffect(ask) { onDispose { ask.withdraw() } }
+    return ask
 }
 
 /** A notice with an icon, centred, as Messages shows a warning; closed with the cross. */

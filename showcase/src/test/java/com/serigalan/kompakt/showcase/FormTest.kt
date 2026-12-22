@@ -4,6 +4,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -20,16 +21,19 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.unit.dp
 import com.serigalan.kompakt.kit.ActionRow
 import com.serigalan.kompakt.kit.AppFrame
+import com.serigalan.kompakt.kit.Ask
 import com.serigalan.kompakt.kit.ChoiceRow
 import com.serigalan.kompakt.kit.EntryRow
 import com.serigalan.kompakt.kit.HoldMessages
 import com.serigalan.kompakt.kit.InfoSheet
 import com.serigalan.kompakt.kit.InputField
+import com.serigalan.kompakt.kit.InputRow
 import com.serigalan.kompakt.kit.KeyTurns
 import com.serigalan.kompakt.kit.KompaktTheme
 import com.serigalan.kompakt.kit.MenuRow
@@ -39,8 +43,11 @@ import com.serigalan.kompakt.kit.PagedRows
 import com.serigalan.kompakt.kit.PagedState
 import com.serigalan.kompakt.kit.RowList
 import com.serigalan.kompakt.kit.RowPagerState
+import com.serigalan.kompakt.kit.SecondaryButton
 import com.serigalan.kompakt.kit.SectionHeading
 import com.serigalan.kompakt.kit.SwitchRow
+import com.serigalan.kompakt.kit.acrossPage
+import com.serigalan.kompakt.kit.rememberAsk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -224,6 +231,114 @@ class FormTest {
         turn(false)
         assertEquals(0, state.page)
         assertEquals(2, opened.size)
+    }
+
+    private fun show(content: @Composable () -> Unit) {
+        rule.runOnUiThread { rule.activity.setContent { KompaktTheme(content) } }
+        rule.waitForIdle()
+    }
+
+    private fun field(text: String) = rule.onNode(hasText(text) and hasSetTextAction())
+
+    @Test fun fieldsSideBySideAreOneEntryOfAForm() {
+        val state = PagedState()
+        var room by mutableIntStateOf(500)
+        show {
+            Box(Modifier.height(room.dp)) {
+                PagedList(state, inset = false) {
+                    repeat(4) { InputField("Feld $it", "$it", {}) }
+                    InputRow {
+                        InputField("PLZ", "10115", {}, Modifier.weight(1f))
+                        InputField("Ort", "Berlin", {}, Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+        // The same margins as the fields that have the page to themselves, and 16 dp between the two.
+        val whole = field("0").fetchSemanticsNode().boundsInRoot
+        val left = field("10115").fetchSemanticsNode().boundsInRoot
+        val right = field("Berlin").fetchSemanticsNode().boundsInRoot
+        val margin = with(rule.density) { 16.dp.toPx() }
+        assertEquals(whole.left, left.left, 1f)
+        assertEquals(whole.right, right.right, 1f)
+        assertEquals(margin, right.left - left.right, 1f)
+        assertEquals(left.width, right.width, 1f)
+        // The keyboard leaves room for two entries: the page is that of the field being edited.
+        field("Berlin").performClick()
+        room = 180
+        rule.waitForIdle()
+        assertTrue(state.count > 1)
+        assertEquals(state.count - 1, state.page)
+        field("Berlin").assertIsFocused()
+    }
+
+    @Test fun aLongLineGoesOnBelowAndStaysOneLine() {
+        var text by mutableStateOf("ada")
+        show { InputField("E-Mail", text, { text = it }, wrap = true) }
+        val short = field("ada").fetchSemanticsNode().size.height
+        field("ada").performTextReplacement("ada.lovelace@analytical-engine.example")
+        rule.waitForIdle()
+        assertTrue(field(text).fetchSemanticsNode().size.height > short)
+        field(text).performTextReplacement("Weg 1\nHof")
+        rule.waitForIdle()
+        assertEquals("Weg 1 Hof", text)
+    }
+
+    @Test fun aFieldCanStartWithTheCursorOnAnotherPageToo() {
+        val state = PagedState()
+        show {
+            Box(Modifier.height(180.dp)) {
+                PagedList(state, inset = false) { repeat(5) { InputField("Feld $it", "$it", {}, autoFocus = it == 4) } }
+            }
+        }
+        field("4").assertIsFocused()
+        assertEquals(state.count - 1, state.page)
+        assertTrue(state.count > 1)
+    }
+
+    @Test fun aQuestionInOneCall() {
+        val overlays = Overlays()
+        val answers = ArrayList<String>()
+        var here by mutableStateOf(true)
+        lateinit var ask: Ask
+        show { AppFrame(overlays = overlays) { if (here) ask = rememberAsk() } }
+        val question = { rule.runOnUiThread { ask("Entwurf löschen?", "Löschen") { answers += if (overlays.sheetShown) "verdeckt" else "frei" } }; rule.waitForIdle() }
+        question()
+        rule.onNodeWithText("Abbrechen").performClick()
+        rule.onNodeWithText("Entwurf löschen?").assertDoesNotExist()
+        assertEquals(emptyList<String>(), answers)
+        // The sheet is gone before the answer has its effect.
+        question()
+        rule.onNodeWithText("Löschen").performClick()
+        rule.waitForIdle()
+        assertEquals(listOf("frei"), answers)
+        // The question goes with its screen, but takes nothing along that came after it.
+        question()
+        here = false
+        rule.waitForIdle()
+        rule.onNodeWithText("Entwurf löschen?").assertDoesNotExist()
+        here = true
+        rule.waitForIdle()
+        question()
+        rule.runOnUiThread { overlays.show { InfoSheet("Anruf", null, overlays::dismiss) } }
+        here = false
+        rule.waitForIdle()
+        rule.onNodeWithText("Anruf").assertExists()
+    }
+
+    @Test fun aButtonAcrossAPageKeepsTheMarginsOfItsRows() {
+        show {
+            Box(Modifier.height(400.dp)) {
+                PagedList(PagedState(), inset = false) { SecondaryButton("Löschen", {}, Modifier.acrossPage()) }
+            }
+        }
+        val button = rule.onNodeWithText("Löschen").fetchSemanticsNode().boundsInRoot
+        with(rule.density) {
+            assertEquals(16.dp.toPx(), button.left, 1f)
+            assertEquals(304.dp.toPx(), button.right, 1f)
+            // Not right below the header, although nothing lies above it.
+            assertEquals(12.dp.toPx(), button.top, 1f)
+        }
     }
 
     @Test fun messagesWaitForWhatAsksAtTheFoot() {
